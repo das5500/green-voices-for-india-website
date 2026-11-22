@@ -87,11 +87,12 @@ function initNavigation() {
   const header = document.querySelector('header');
   const toggleBtn = document.querySelector('.mobile-toggle');
   const navMenu = document.querySelector('.nav-menu');
+  const navBackdrop = document.querySelector('.nav-backdrop');
   const navLinks = document.querySelectorAll('.nav-link, .nav-cta');
 
   // Header scroll blur effect
   window.addEventListener('scroll', () => {
-    if (window.scrollY > 40) {
+    if (window.scrollY > 30) {
       header.classList.add('scrolled');
     } else {
       header.classList.remove('scrolled');
@@ -99,17 +100,38 @@ function initNavigation() {
   });
 
   // Mobile menu toggle
-  if (toggleBtn && navMenu) {
-    toggleBtn.addEventListener('click', () => {
-      navMenu.classList.toggle('active');
-    });
+  function closeMenu() {
+    if (navMenu) navMenu.classList.remove('active');
+    if (toggleBtn) toggleBtn.classList.remove('active');
+    if (navBackdrop) navBackdrop.classList.remove('active');
+    document.body.style.overflow = '';
+  }
 
-    navLinks.forEach(link => {
-      link.addEventListener('click', () => {
-        navMenu.classList.remove('active');
-      });
+  function openMenu() {
+    if (navMenu) navMenu.classList.add('active');
+    if (toggleBtn) toggleBtn.classList.add('active');
+    if (navBackdrop) navBackdrop.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = navMenu.classList.contains('active');
+      if (isOpen) {
+        closeMenu();
+      } else {
+        openMenu();
+      }
     });
   }
+
+  if (navBackdrop) {
+    navBackdrop.addEventListener('click', closeMenu);
+  }
+
+  navLinks.forEach(link => {
+    link.addEventListener('click', closeMenu);
+  });
 }
 
 // 3. GSAP Scroll Animations
