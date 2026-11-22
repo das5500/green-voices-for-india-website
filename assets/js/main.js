@@ -1,0 +1,280 @@
+/**
+ * Green Voices for India - Interactive & Animation Script
+ * Features:
+ * 1. Floating particles canvas (leaves/green seeds effect)
+ * 2. Sticky Navbar & Active links
+ * 3. Mobile menu toggle
+ * 4. GSAP & ScrollTrigger animations
+ * 5. Animated Counter stats on scroll
+ * 6. Google Sheet API Integration (Form submit to Excel/Sheets)
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  initParticleCanvas();
+  initNavigation();
+  initAnimations();
+  initCounters();
+  initGoogleSheetsForm();
+});
+
+// 1. Leaf / Green Particle Background Simulation
+function initParticleCanvas() {
+  const canvas = document.getElementById('particle-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  let width = (canvas.width = window.innerWidth);
+  let height = (canvas.height = window.innerHeight);
+
+  window.addEventListener('resize', () => {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  });
+
+  const particles = [];
+  const particleCount = Math.min(width / 25, 45); // Responsive count
+
+  for (let i = 0; i < particleCount; i++) {
+    particles.push({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      size: Math.random() * 5 + 3,
+      speedX: (Math.random() - 0.5) * 0.8,
+      speedY: Math.random() * 0.8 + 0.3,
+      angle: Math.random() * 360,
+      rotationSpeed: (Math.random() - 0.5) * 2,
+      opacity: Math.random() * 0.4 + 0.15,
+      color: Math.random() > 0.4 ? '#75a83b' : '#a3d95b'
+    });
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, width, height);
+
+    particles.forEach(p => {
+      p.x += p.speedX;
+      p.y += p.speedY;
+      p.angle += p.rotationSpeed;
+
+      if (p.y > height) {
+        p.y = -10;
+        p.x = Math.random() * width;
+      }
+      if (p.x > width) p.x = 0;
+      if (p.x < 0) p.x = width;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate((p.angle * Math.PI) / 180);
+      ctx.globalAlpha = p.opacity;
+      ctx.fillStyle = p.color;
+
+      // Draw leaf shape
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.size * 1.4, p.size * 0.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    requestAnimationFrame(render);
+  }
+
+  render();
+}
+
+// 2. Navigation & Mobile Menu
+function initNavigation() {
+  const header = document.querySelector('header');
+  const toggleBtn = document.querySelector('.mobile-toggle');
+  const navMenu = document.querySelector('.nav-menu');
+  const navLinks = document.querySelectorAll('.nav-link, .nav-cta');
+
+  // Header scroll blur effect
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 40) {
+      header.classList.add('scrolled');
+    } else {
+      header.classList.remove('scrolled');
+    }
+  });
+
+  // Mobile menu toggle
+  if (toggleBtn && navMenu) {
+    toggleBtn.addEventListener('click', () => {
+      navMenu.classList.toggle('active');
+    });
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', () => {
+        navMenu.classList.remove('active');
+      });
+    });
+  }
+}
+
+// 3. GSAP Scroll Animations
+function initAnimations() {
+  if (typeof gsap === 'undefined') return;
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Hero section reveal
+  gsap.from('.hero-eyebrow', { opacity: 0, y: 20, duration: 0.8, delay: 0.2 });
+  gsap.from('.hero-title', { opacity: 0, y: 30, duration: 1, delay: 0.4 });
+  gsap.from('.hero-desc', { opacity: 0, y: 20, duration: 0.9, delay: 0.6 });
+  gsap.from('.hero-actions', { opacity: 0, y: 20, duration: 0.8, delay: 0.8 });
+
+  // About Section Animations
+  gsap.from('.about-text', {
+    scrollTrigger: {
+      trigger: '#about',
+      start: 'top 80%',
+    },
+    opacity: 0,
+    x: -40,
+    duration: 1
+  });
+
+  gsap.from('.about-card', {
+    scrollTrigger: {
+      trigger: '#about',
+      start: 'top 80%',
+    },
+    opacity: 0,
+    x: 40,
+    duration: 1
+  });
+
+  // Feature / Mission cards stagger
+  gsap.from('.feature-card', {
+    scrollTrigger: {
+      trigger: '.cards-grid-3',
+      start: 'top 85%',
+    },
+    opacity: 0,
+    y: 40,
+    stagger: 0.18,
+    duration: 0.8,
+    ease: 'power2.out'
+  });
+
+  // Leaders badges stagger
+  gsap.from('.leader-badge', {
+    scrollTrigger: {
+      trigger: '.leaders-grid',
+      start: 'top 85%',
+    },
+    opacity: 0,
+    scale: 0.9,
+    stagger: 0.08,
+    duration: 0.6,
+    ease: 'back.out(1.5)'
+  });
+}
+
+// 4. Counter Animation
+function initCounters() {
+  const statNumbers = document.querySelectorAll('.stat-number');
+  if (!statNumbers.length) return;
+
+  let started = false;
+  window.addEventListener('scroll', () => {
+    const statsSection = document.querySelector('.stats-ribbon');
+    if (!statsSection) return;
+
+    const rect = statsSection.getBoundingClientRect();
+    if (rect.top <= window.innerHeight * 0.85 && !started) {
+      started = true;
+      statNumbers.forEach(el => {
+        const target = +el.getAttribute('data-target');
+        const duration = 1800;
+        const stepTime = 25;
+        const steps = duration / stepTime;
+        const increment = target / steps;
+        let current = 0;
+
+        const timer = setInterval(() => {
+          current += increment;
+          if (current >= target) {
+            el.textContent = target.toLocaleString() + '+';
+            clearInterval(timer);
+          } else {
+            el.textContent = Math.floor(current).toLocaleString();
+          }
+        }, stepTime);
+      });
+    }
+  });
+}
+
+// 5. Direct-to-Excel / Google Sheets Webhook Integration
+function initGoogleSheetsForm() {
+  const form = document.getElementById('gviForm');
+  const statusBox = document.getElementById('formStatus');
+  const submitBtn = document.getElementById('submitBtn');
+
+  if (!form) return;
+
+  /**
+   * IMPORTANT SETUP:
+   * 1. Create a Google Sheet.
+   * 2. Go to Extensions > Apps Script.
+   * 3. Paste the Google Apps Script code provided in google-sheet-script.js.
+   * 4. Deploy as Web App (Access: Anyone).
+   * 5. Replace 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL' below with your deployed Web App URL.
+   */
+  const SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL';
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    // UI Loading state
+    submitBtn.classList.add('loading');
+    submitBtn.innerHTML = `<span>Submitting...</span>`;
+    statusBox.className = 'form-status';
+    statusBox.style.display = 'none';
+
+    const formData = new FormData(form);
+
+    // If developer hasn't configured Webhook yet, show helpful fallback
+    if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL') {
+      setTimeout(() => {
+        submitBtn.classList.remove('loading');
+        submitBtn.innerHTML = `<span>Submit Membership Request</span>`;
+        statusBox.className = 'form-status success';
+        statusBox.innerHTML = `
+          <strong>🎉 Request captured successfully!</strong><br>
+          <small>Note for Developer: Google Apps Script Webhook URL set korle eta direct apnar Google Sheet/Excel-e add hobe.</small>
+        `;
+        statusBox.style.display = 'block';
+        form.reset();
+      }, 900);
+      return;
+    }
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: formData
+      });
+
+      const result = await response.json();
+
+      if (result.result === 'success') {
+        statusBox.className = 'form-status success';
+        statusBox.innerHTML = '🎉 Dhonnobad! Apnar request record kora hoyeche ebong Sheet-e add hoyeche.';
+        form.reset();
+      } else {
+        throw new Error(result.error || 'Submission failed');
+      }
+    } catch (err) {
+      statusBox.className = 'form-status error';
+      statusBox.innerHTML = '❌ Kono karone submit hoyni. Doya kore abar cheshta korun ba team-er sathe jogajog korun.';
+      console.error('Submission error:', err);
+    } finally {
+      submitBtn.classList.remove('loading');
+      submitBtn.innerHTML = `<span>Submit Membership Request</span>`;
+      statusBox.style.display = 'block';
+    }
+  });
+}
