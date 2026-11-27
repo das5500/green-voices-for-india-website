@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GVI Blog & Stories | Green Voices for India</title>
+  
+  <meta name="description" content="Read inspiring articles, grassroots stories, and environmental & social change updates from Green Voices for India.">
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <!-- GSAP Animation Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+
+  <!-- Floating Green Particles Canvas -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Navigation Header -->
+  <header>
+    <div class="nav-container">
+      <a class="brand" href="index.html#home">
+        <img src="assets/images/logo.png" alt="Green Voices for India logo" class="brand-logo">
+        <div class="brand-text">
+          <span>GREEN VOICES</span>
+          <small>FOR INDIA</small>
+        </div>
+      </a>
+
+      <!-- Desktop & Mobile Menu -->
+      <ul class="nav-menu">
+        <li><a class="nav-link" href="index.html#home">Home</a></li>
+        <li><a class="nav-link" href="index.html#about">About</a></li>
+        <li><a class="nav-link" href="index.html#mission">Our Mission</a></li>
+        <li><a class="nav-link active-page" href="blog.html" style="color: var(--forest); font-weight: 700;">Blog & Stories</a></li>
+        <li><a class="nav-link" href="index.html#feedback">Feedbacks</a></li>
+        <li><a class="nav-link" href="index.html#leadership">Leaders</a></li>
+        <li><a class="nav-cta" href="index.html#join">Join Us</a></li>
+      </ul>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="mobile-toggle" aria-label="Toggle Navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Backdrop Overlay -->
+  <div class="nav-backdrop"></div>
+
+  <main style="padding-top: 100px;">
+    <!-- Blog Header Banner -->
+    <section class="blog-header-section" style="background: linear-gradient(135deg, var(--forest-dark) 0%, #06391e 100%); color: #ffffff; padding: 70px 0 60px; text-align: center;">
+      <div class="wrap">
+        <div class="section-tag" style="background: rgba(255,255,255,0.15); color: #ffffff;">Environment • Community • Change</div>
+        <h1 class="section-title" style="color: #ffffff; margin-top: 10px;">GVI Blog & Community Stories</h1>
+        <p class="section-lead" style="color: #e2f0e0; margin: 0 auto; max-width: 680px;">
+          Inspiring perspectives on environmental action, youth leadership, social upliftment, and sustainable living across India.
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Blog Grid Section -->
+    <section style="padding: 70px 0; background: #ffffff;">
+      <div class="wrap">
+        <div class="blog-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px;">
+
+          <!-- Blog Card 1 -->
+          <article class="blog-card" style="background: #ffffff; border-radius: var(--radius-md); border: 1px solid var(--border-light); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: var(--transition);">
+            <div style="height: 200px; background: url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80') center/cover no-repeat; position: relative;">
+              <span style="position: absolute; top: 14px; left: 14px; background: var(--forest); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">Community Upliftment</span>
+            </div>
+            <div style="padding: 24px; flex-grow: 1; display: flex; flex-direction: column;">
+              <div style="font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 8px;">📅 November 2026 • By GVI Editorial Team</div>
+              <h2 style="font-size: 1.3rem; margin-bottom: 12px; line-height: 1.35; color: var(--forest-dark);">Beyond Trees: Why Empowering Society is Central to Climate Resilience</h2>
+              <p style="color: var(--ink-muted); font-size: 0.95rem; line-height: 1.6; flex-grow: 1;">
+                True ecological balance requires social justice, education, and civic engagement. Discover how GVI connects youth volunteers with community welfare.
+              </p>
+              <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #edf4ee; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.85rem; color: var(--leaf); font-weight: 700;">Read Full Story →</span>
+                <span style="font-size: 0.8rem; color: #8fae93;">5 min read</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card 2 -->
+          <article class="blog-card" style="background: #ffffff; border-radius: var(--radius-md); border: 1px solid var(--border-light); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: var(--transition);">
+            <div style="height: 200px; background: url('https://images.unsplash.com/photo-1618477461853-cf6ed80faba5?auto=format&fit=crop&w=800&q=80') center/cover no-repeat; position: relative;">
+              <span style="position: absolute; top: 14px; left: 14px; background: var(--forest); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">Awareness & Action</span>
+            </div>
+            <div style="padding: 24px; flex-grow: 1; display: flex; flex-direction: column;">
+              <div style="font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 8px;">📅 November 2026 • By Sayan Das & Media Team</div>
+              <h2 style="font-size: 1.3rem; margin-bottom: 12px; line-height: 1.35; color: var(--forest-dark);">Digital Media as a Catalyst for Youth Environmental Movements</h2>
+              <p style="color: var(--ink-muted); font-size: 0.95rem; line-height: 1.6; flex-grow: 1;">
+                From short videos to interactive community reels, explore how our creators are making complex environmental topics accessible for everyone.
+              </p>
+              <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #edf4ee; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.85rem; color: var(--leaf); font-weight: 700;">Read Full Story →</span>
+                <span style="font-size: 0.8rem; color: #8fae93;">4 min read</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card 3 -->
+          <article class="blog-card" style="background: #ffffff; border-radius: var(--radius-md); border: 1px solid var(--border-light); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: var(--transition);">
+            <div style="height: 200px; background: url('https://images.unsplash.com/photo-1576085898323-218337e3e43c?auto=format&fit=crop&w=800&q=80') center/cover no-repeat; position: relative;">
+              <span style="position: absolute; top: 14px; left: 14px; background: var(--forest); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">Grassroots Stories</span>
+            </div>
+            <div style="padding: 24px; flex-grow: 1; display: flex; flex-direction: column;">
+              <div style="font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 8px;">📅 November 2026 • By GVI Active Circle</div>
+              <h2 style="font-size: 1.3rem; margin-bottom: 12px; line-height: 1.35; color: var(--forest-dark);">From Districts to Nation: Voices of Change from Rural Bengal</h2>
+              <p style="color: var(--ink-muted); font-size: 0.95rem; line-height: 1.6; flex-grow: 1;">
+                Firsthand reflections from our members in Nadia, North 24 Parganas, and Murshidabad leading localized ecological and civic drives.
+              </p>
+              <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #edf4ee; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.85rem; color: var(--leaf); font-weight: 700;">Read Full Story →</span>
+                <span style="font-size: 0.8rem; color: #8fae93;">6 min read</span>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Back to Home Button -->
+        <div style="text-align: center; margin-top: 50px;">
+          <a href="index.html" class="btn btn-forest">← Back to Homepage</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-brand">
+            <img src="assets/images/logo.png" alt="GVI logo">
+            <div>
+              <h3 style="color: #ffffff; margin-bottom: 2px;">Green Voices for India</h3>
+              <small style="color: #9cb8a1; text-transform: uppercase; letter-spacing: 1px;">Environment • Community • Change</small>
+            </div>
+          </div>
+          <p style="margin-top: 18px; color: #b8d4bb; font-size: 0.95rem; max-width: 340px; line-height: 1.6;">
+            Beyond planting trees, we empower society, raise civic awareness, uplift youth, and unite communities across India for lasting environmental and social change.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Quick Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="index.html#about">About Our Circle</a></li>
+            <li><a href="index.html#mission">Core Mission</a></li>
+            <li><a href="blog.html">Blog & Stories</a></li>
+            <li><a href="index.html#feedback">Feedbacks</a></li>
+            <li><a href="index.html#leadership">Leadership Team</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Join Community</h4>
+          <p style="color: #b8d4bb; font-size: 0.95rem; margin-bottom: 16px;">
+            Be part of our discussions, awareness drives, and nationwide green initiatives.
+          </p>
+          <a class="btn btn-primary" href="index.html#join" style="padding: 10px 22px; font-size: 0.9rem;">Become a Member</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© Green Voices for India. All rights reserved.</div>
+        <div>Made with 💚 for a sustainable future.</div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
