@@ -138,59 +138,78 @@ function initNavigation() {
 function initAnimations() {
   if (typeof gsap === 'undefined') return;
 
+  // Ensure elements are visible by default in case ScrollTrigger hasn't fired
   gsap.registerPlugin(ScrollTrigger);
 
   // Hero section reveal
-  gsap.from('.hero-eyebrow', { opacity: 0, y: 20, duration: 0.8, delay: 0.2 });
-  gsap.from('.hero-title', { opacity: 0, y: 30, duration: 1, delay: 0.4 });
-  gsap.from('.hero-desc', { opacity: 0, y: 20, duration: 0.9, delay: 0.6 });
-  gsap.from('.hero-actions', { opacity: 0, y: 20, duration: 0.8, delay: 0.8 });
+  gsap.from('.hero-eyebrow', { opacity: 0, y: 20, duration: 0.8, delay: 0.1 });
+  gsap.from('.hero-title', { opacity: 0, y: 25, duration: 0.9, delay: 0.2 });
+  gsap.from('.hero-desc', { opacity: 0, y: 20, duration: 0.8, delay: 0.3 });
+  gsap.from('.hero-actions', { opacity: 0, y: 20, duration: 0.8, delay: 0.4 });
 
   // About Section Animations
   gsap.from('.about-text', {
     scrollTrigger: {
       trigger: '#about',
-      start: 'top 80%',
+      start: 'top 90%',
+      toggleActions: 'play none none none'
     },
     opacity: 0,
-    x: -40,
-    duration: 1
+    y: 20,
+    duration: 0.7
   });
 
   gsap.from('.about-card', {
     scrollTrigger: {
       trigger: '#about',
-      start: 'top 80%',
+      start: 'top 90%',
+      toggleActions: 'play none none none'
     },
     opacity: 0,
-    x: 40,
-    duration: 1
+    scale: 0.95,
+    duration: 0.7
   });
 
   // Feature / Mission cards stagger
-  gsap.from('.feature-card', {
+  gsap.from('.mission-section .feature-card', {
     scrollTrigger: {
-      trigger: '.cards-grid-3',
-      start: 'top 85%',
+      trigger: '#mission',
+      start: 'top 90%',
+      toggleActions: 'play none none none'
     },
     opacity: 0,
-    y: 40,
-    stagger: 0.18,
-    duration: 0.8,
+    y: 25,
+    stagger: 0.15,
+    duration: 0.6,
+    ease: 'power2.out'
+  });
+
+  // Activities cards stagger
+  gsap.from('#activities .feature-card', {
+    scrollTrigger: {
+      trigger: '#activities',
+      start: 'top 90%',
+      toggleActions: 'play none none none'
+    },
+    opacity: 0,
+    y: 25,
+    stagger: 0.15,
+    duration: 0.6,
     ease: 'power2.out'
   });
 
   // Leaders badges stagger
   gsap.from('.leader-badge', {
     scrollTrigger: {
-      trigger: '.leaders-grid',
-      start: 'top 85%',
+      trigger: '#leadership',
+      start: 'top 90%',
+      toggleActions: 'play none none none'
     },
     opacity: 0,
-    scale: 0.9,
-    stagger: 0.08,
-    duration: 0.6,
-    ease: 'back.out(1.5)'
+    y: 20,
+    stagger: 0.05,
+    duration: 0.5,
+    ease: 'power2.out'
   });
 }
 
