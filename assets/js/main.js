@@ -134,82 +134,31 @@ function initNavigation() {
   });
 }
 
-// 3. GSAP Scroll Animations
+// 3. Smooth Fade-in Animations (Safe & Reliable)
 function initAnimations() {
-  if (typeof gsap === 'undefined') return;
+  if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
 
-  // Ensure elements are visible by default in case ScrollTrigger hasn't fired
   gsap.registerPlugin(ScrollTrigger);
 
-  // Hero section reveal
-  gsap.from('.hero-eyebrow', { opacity: 0, y: 20, duration: 0.8, delay: 0.1 });
-  gsap.from('.hero-title', { opacity: 0, y: 25, duration: 0.9, delay: 0.2 });
-  gsap.from('.hero-desc', { opacity: 0, y: 20, duration: 0.8, delay: 0.3 });
-  gsap.from('.hero-actions', { opacity: 0, y: 20, duration: 0.8, delay: 0.4 });
-
-  // About Section Animations
-  gsap.from('.about-text', {
-    scrollTrigger: {
-      trigger: '#about',
-      start: 'top 90%',
-      toggleActions: 'play none none none'
-    },
-    opacity: 0,
-    y: 20,
-    duration: 0.7
+  // Use gsap.to() with explicit starting state to ensure elements NEVER stay hidden or stuck at opacity 0
+  const animateItems = document.querySelectorAll('.hero-content, .feature-card, .leader-badge, .feedback-card, .about-card');
+  animateItems.forEach(el => {
+    el.style.visibility = 'visible';
   });
 
-  gsap.from('.about-card', {
-    scrollTrigger: {
-      trigger: '#about',
-      start: 'top 90%',
-      toggleActions: 'play none none none'
-    },
-    opacity: 0,
-    scale: 0.95,
-    duration: 0.7
-  });
+  // Hero subtle entrance
+  gsap.fromTo('.hero-content', 
+    { opacity: 0, y: 20 }, 
+    { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }
+  );
 
-  // Feature / Mission cards stagger
-  gsap.from('.mission-section .feature-card', {
-    scrollTrigger: {
-      trigger: '#mission',
-      start: 'top 90%',
-      toggleActions: 'play none none none'
-    },
-    opacity: 0,
-    y: 25,
-    stagger: 0.15,
-    duration: 0.6,
-    ease: 'power2.out'
-  });
-
-  // Activities cards stagger
-  gsap.from('#activities .feature-card', {
-    scrollTrigger: {
-      trigger: '#activities',
-      start: 'top 90%',
-      toggleActions: 'play none none none'
-    },
-    opacity: 0,
-    y: 25,
-    stagger: 0.15,
-    duration: 0.6,
-    ease: 'power2.out'
-  });
-
-  // Leaders badges stagger
-  gsap.from('.leader-badge', {
-    scrollTrigger: {
-      trigger: '#leadership',
-      start: 'top 90%',
-      toggleActions: 'play none none none'
-    },
-    opacity: 0,
-    y: 20,
-    stagger: 0.05,
-    duration: 0.5,
-    ease: 'power2.out'
+  // Scroll batch reveal: if ScrollTrigger triggers, smoothly animate in
+  ScrollTrigger.batch('.feature-card, .leader-badge, .feedback-card', {
+    interval: 0.08,
+    batchMax: 6,
+    onEnter: batch => gsap.fromTo(batch, { opacity: 0, y: 20 }, { opacity: 1, y: 0, stagger: 0.08, duration: 0.5, ease: 'power2.out', overwrite: 'auto' }),
+    once: true,
+    start: 'top 95%'
   });
 }
 

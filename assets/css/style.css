@@ -699,12 +699,20 @@ header.scrolled {
   color: #ffffff;
 }
 
-/* Visibility safeguard for scroll sections */
+/* Visibility safeguard for all content sections */
+section,
+.hero,
 #leadership,
 #mission,
 #activities,
+#feedback,
+#blog-preview,
+.wrap,
 .feature-card,
-.leader-badge {
+.leader-badge,
+.feedback-card,
+.about-card,
+.blog-card {
   opacity: 1 !important;
   visibility: visible !important;
 }
