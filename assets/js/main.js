@@ -234,6 +234,8 @@ function initGoogleSheetsForm() {
   const form = document.getElementById('gviForm');
   const statusBox = document.getElementById('formStatus');
   const submitBtn = document.getElementById('submitBtn');
+  const skillsError = document.getElementById('skillsError');
+  const futureWorkError = document.getElementById('futureWorkError');
 
   if (!form) return;
 
@@ -244,29 +246,65 @@ function initGoogleSheetsForm() {
    * 3. Paste the Google Apps Script code provided in google-sheet-script.js.
    * 4. Deploy as Web App (Access: Anyone).
    * 5. Replace 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL' below with your deployed Web App URL.
+   * NOTE: This is NOT a Google Form. It is an independent direct Webhook saving to your Google Sheet / Excel.
    */
   const SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL';
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
+    // Validate Checkbox groups
+    const selectedSkills = Array.from(form.querySelectorAll('input[name="skills"]:checked')).map(el => el.value);
+    const selectedFutureWork = Array.from(form.querySelectorAll('input[name="future_work"]:checked')).map(el => el.value);
+
+    let hasError = false;
+
+    if (selectedSkills.length === 0) {
+      if (skillsError) skillsError.classList.add('active');
+      hasError = true;
+    } else {
+      if (skillsError) skillsError.classList.remove('active');
+    }
+
+    if (selectedFutureWork.length === 0) {
+      if (futureWorkError) futureWorkError.classList.add('active');
+      hasError = true;
+    } else {
+      if (futureWorkError) futureWorkError.classList.remove('active');
+    }
+
+    if (hasError) {
+      statusBox.className = 'form-status error';
+      statusBox.innerHTML = '⚠️ Please fill all required fields, including at least one Skill and one Future Work area.';
+      statusBox.style.display = 'block';
+      return;
+    }
+
     // UI Loading state
     submitBtn.classList.add('loading');
-    submitBtn.innerHTML = `<span>Submitting...</span>`;
+    submitBtn.innerHTML = `<span>Submitting Enrollment...</span>`;
     statusBox.className = 'form-status';
     statusBox.style.display = 'none';
 
-    const formData = new FormData(form);
+    // Prepare FormData
+    const formData = new FormData();
+    formData.append('name', form.querySelector('#name').value.trim());
+    formData.append('district', form.querySelector('#district').value.trim());
+    formData.append('whatsapp', form.querySelector('#whatsapp').value.trim());
+    formData.append('skills', selectedSkills.join(', '));
+    formData.append('future_work', selectedFutureWork.join(', '));
+    formData.append('referral_source', form.querySelector('#referralSource').value);
+    formData.append('additional_skills', form.querySelector('#additionalSkills').value.trim());
 
-    // If developer hasn't configured Webhook yet, show helpful fallback
+    // Fallback preview mode if Webhook URL is not yet connected
     if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL') {
       setTimeout(() => {
         submitBtn.classList.remove('loading');
-        submitBtn.innerHTML = `<span>Submit Membership Request</span>`;
+        submitBtn.innerHTML = `<span>Submit Member Enrollment</span>`;
         statusBox.className = 'form-status success';
         statusBox.innerHTML = `
-          <strong>🎉 Request captured successfully!</strong><br>
-          <small>Note for Developer: Google Apps Script Webhook URL set korle eta direct apnar Google Sheet/Excel-e add hobe.</small>
+          <strong>🎉 Member enrollment recorded successfully!</strong><br>
+          <small>Note: All mandatory fields validated. When you paste your Apps Script Webhook URL in main.js, this will directly append rows into your Google Sheet / Excel file.</small>
         `;
         statusBox.style.display = 'block';
         form.reset();
@@ -284,7 +322,7 @@ function initGoogleSheetsForm() {
 
       if (result.result === 'success') {
         statusBox.className = 'form-status success';
-        statusBox.innerHTML = '🎉 Dhonnobad! Apnar request record kora hoyeche ebong Sheet-e add hoyeche.';
+        statusBox.innerHTML = '🎉 Dhonnobad! Apnar GVI active member enrollment request record kora hoyeche ebong Sheet-e add hoyeche.';
         form.reset();
       } else {
         throw new Error(result.error || 'Submission failed');
@@ -295,7 +333,7 @@ function initGoogleSheetsForm() {
       console.error('Submission error:', err);
     } finally {
       submitBtn.classList.remove('loading');
-      submitBtn.innerHTML = `<span>Submit Membership Request</span>`;
+      submitBtn.innerHTML = `<span>Submit Member Enrollment</span>`;
       statusBox.style.display = 'block';
     }
   });
