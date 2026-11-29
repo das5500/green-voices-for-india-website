@@ -181,19 +181,28 @@
         if (data.blogs && data.blogs.length > 0) {
           const blogContainer = document.querySelector('#blog-preview .cards-grid-3');
           if (blogContainer) {
-            blogContainer.innerHTML = data.blogs.slice(0, 3).map(b => `
+            blogContainer.innerHTML = data.blogs.slice(0, 3).map(b => {
+              const authorName = (b.author && b.author.name) ? b.author.name : 'GBI Admin';
+              const authorCity = (b.author && b.author.city) ? ` • ${b.author.city}` : '';
+              const authorRole = (b.author && b.author.role) ? ` (${b.author.role})` : '';
+              const primaryThumb = (Array.isArray(b.images) && b.images.length > 0) ? b.images[0] : (b.thumb || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=700&q=80');
+
+              return `
               <article class="blog-card">
-                <div class="blog-thumb" style="background-image: url('${b.thumb}');">
-                  <span class="blog-pill">${b.category}</span>
+                <div class="blog-thumb" style="background-image: url('${primaryThumb}');">
+                  <span class="blog-pill">${b.category || 'Environmental'}</span>
                 </div>
                 <div class="blog-body">
-                  <div style="font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 6px;">📅 ${b.date}</div>
+                  <div style="font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 6px;">
+                    📅 ${b.date} • <strong style="color:var(--forest);">${authorName}</strong>${authorRole}${authorCity}
+                  </div>
                   <h3>${b.title}</h3>
                   <p>${b.excerpt}</p>
                   <a href="blog.html" style="display: inline-block; margin-top: 14px; font-weight: 700; color: var(--leaf); font-size: 0.88rem;">Read Story →</a>
                 </div>
               </article>
-            `).join('');
+              `;
+            }).join('');
           }
         }
 
@@ -201,23 +210,30 @@
         if (data.feedbacks && data.feedbacks.length > 0) {
           const feedbackGrid = document.querySelector('.feedback-grid');
           if (feedbackGrid) {
-            feedbackGrid.innerHTML = data.feedbacks.map(f => `
+            feedbackGrid.innerHTML = data.feedbacks.map(f => {
+              const starsDisplay = typeof f.rating === 'number' ? '⭐'.repeat(f.rating) : (f.rating || '⭐⭐⭐⭐⭐');
+              const roleDisplay = f.role ? ` • ${f.role}` : '';
+              const cityDisplay = f.city || f.district || 'India';
+              const initials = f.name ? f.name.slice(0, 2).toUpperCase() : 'GV';
+
+              return `
               <div class="feedback-card">
                 <div>
-                  <div style="color: #f5a623; font-size: 1.1rem; margin-bottom: 12px;">${f.rating || '⭐⭐⭐⭐⭐'}</div>
+                  <div style="color: #f5a623; font-size: 1.1rem; margin-bottom: 12px;">${starsDisplay}</div>
                   <p style="font-style: italic; color: var(--ink); line-height: 1.6; font-size: 0.95rem; margin-bottom: 20px;">
-                    ${f.quote}
+                    “${f.quote}”
                   </p>
                 </div>
                 <div style="display: flex; align-items: center; gap: 12px; border-top: 1px solid #edf4ee; padding-top: 14px;">
-                  <div style="width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--forest), var(--leaf)); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem;">${f.name.slice(0, 2).toUpperCase()}</div>
+                  <div style="width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--forest), var(--leaf)); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem;">${initials}</div>
                   <div>
                     <strong style="color: var(--forest-dark); font-size: 0.95rem; display: block;">${f.name}</strong>
-                    <span style="font-size: 0.8rem; color: var(--leaf); font-weight: 600;">📍 ${f.district}</span>
+                    <span style="font-size: 0.8rem; color: var(--leaf); font-weight: 600;">📍 ${cityDisplay}${roleDisplay}</span>
                   </div>
                 </div>
               </div>
-            `).join('');
+              `;
+            }).join('');
           }
         }
       }
@@ -240,16 +256,117 @@
         measurementId: "G-9S580Z7YER"
       };
 
+      let db = null;
       if (typeof firebase !== 'undefined') {
         if (!firebase.apps.length) {
           firebase.initializeApp(firebaseConfig);
         }
-        const db = firebase.database();
+        db = firebase.database();
         db.ref('gvi_website_data').on('value', (snapshot) => {
           const cloudData = snapshot.val();
           if (cloudData) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
             applyDataToDOM(cloudData);
+          }
+        });
+      }
+
+      // 5. Interactive Public Feedback Form (Open for everyone - No login required)
+      const publicForm = document.getElementById('publicFeedbackForm');
+      const starRatingGroup = document.getElementById('starRatingGroup');
+      const publicRatingVal = document.getElementById('publicRatingVal');
+      const publicFbStatus = document.getElementById('publicFbStatus');
+      const publicFbSubmitBtn = document.getElementById('publicFbSubmitBtn');
+
+      // Star click interaction
+      if (starRatingGroup) {
+        const stars = starRatingGroup.querySelectorAll('.star-item');
+        stars.forEach(star => {
+          star.addEventListener('click', () => {
+            const val = parseInt(star.dataset.value, 10);
+            publicRatingVal.value = val;
+            stars.forEach((s, idx) => {
+              s.style.color = idx < val ? '#f5a623' : '#cbd5e1';
+            });
+          });
+        });
+      }
+
+      if (publicForm) {
+        publicForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('publicFbName').value.trim();
+          const city = document.getElementById('publicFbCity').value.trim();
+          const role = document.getElementById('publicFbRole').value.trim();
+          const quote = document.getElementById('publicFbQuote').value.trim();
+          const ratingNum = parseInt(publicRatingVal.value, 10) || 5;
+          const ratingStars = '⭐'.repeat(ratingNum);
+
+          if (!name || !city || !quote) return;
+
+          if (publicFbSubmitBtn) {
+            publicFbSubmitBtn.innerHTML = '<span>Submitting Feedback...</span>';
+            publicFbSubmitBtn.style.opacity = '0.7';
+          }
+
+          const newFeedback = {
+            id: Date.now().toString(),
+            name,
+            district: city,
+            city,
+            role,
+            rating: ratingStars,
+            quote,
+            createdAt: new Date().toISOString()
+          };
+
+          // Update local data
+          let currentStoreData;
+          try {
+            currentStoreData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+          } catch (err) {
+            currentStoreData = {};
+          }
+
+          if (!Array.isArray(currentStoreData.feedbacks)) {
+            currentStoreData.feedbacks = [];
+          }
+          currentStoreData.feedbacks.unshift(newFeedback);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(currentStoreData));
+          applyDataToDOM(currentStoreData);
+
+          // Save to Firebase Realtime Database
+          if (db) {
+            db.ref('gvi_website_data').set(currentStoreData)
+              .then(() => {
+                showSuccessFeedback();
+              })
+              .catch(() => {
+                showSuccessFeedback();
+              });
+          } else {
+            showSuccessFeedback();
+          }
+
+          function showSuccessFeedback() {
+            publicForm.reset();
+            if (publicRatingVal) publicRatingVal.value = '5';
+            if (starRatingGroup) {
+              starRatingGroup.querySelectorAll('.star-item').forEach(s => s.style.color = '#f5a623');
+            }
+            if (publicFbSubmitBtn) {
+              publicFbSubmitBtn.innerHTML = '<span>Submit Feedback ✨</span>';
+              publicFbSubmitBtn.style.opacity = '1';
+            }
+            if (publicFbStatus) {
+              publicFbStatus.style.display = 'block';
+              publicFbStatus.style.background = '#edf7ef';
+              publicFbStatus.style.color = '#064b27';
+              publicFbStatus.innerHTML = '🎉 <strong>Dhonnobad!</strong> Apnar feedback website-e add hoye geche.';
+              setTimeout(() => {
+                publicFbStatus.style.display = 'none';
+              }, 5000);
+            }
           }
         });
       }

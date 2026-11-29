@@ -549,17 +549,46 @@
             <input type="text" id="blogDateInput" placeholder="e.g. Nov 2026 • 4 min read" required>
           </div>
         </div>
+
         <div class="form-field">
           <label for="blogTitleInput">Post Title</label>
           <input type="text" id="blogTitleInput" placeholder="Enter headline..." required>
         </div>
-        <div class="form-field">
-          <label for="blogThumbInput">Thumbnail Image (Upload File or Enter URL)</label>
-          <div style="display: flex; gap: 10px; margin-bottom: 8px;">
-            <input type="file" id="blogImageFile" accept="image/*" style="padding: 8px;">
+
+        <!-- Author Details (Optional, Defaults to 'GBI Admin') -->
+        <div style="background: #f7faf7; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 18px;">
+          <h4 style="font-size: 0.95rem; margin-bottom: 10px; color: var(--forest);">Author Details (Optional - Defaults to "GBI Admin")</h4>
+          <div class="grid-2">
+            <div class="form-field" style="margin-bottom: 10px;">
+              <label for="blogAuthorName">Author Name</label>
+              <input type="text" id="blogAuthorName" placeholder="e.g. Rahul Sharma (leave blank for GBI Admin)">
+            </div>
+            <div class="form-field" style="margin-bottom: 10px;">
+              <label for="blogAuthorCity">City / District</label>
+              <input type="text" id="blogAuthorCity" placeholder="e.g. Nadia / Kolkata">
+            </div>
           </div>
-          <input type="url" id="blogThumbInput" placeholder="Image URL will appear here or paste link..." required>
+          <div class="form-field" style="margin-bottom: 0;">
+            <label for="blogAuthorRole">Post / Designation in GBI</label>
+            <input type="text" id="blogAuthorRole" placeholder="e.g. Field Coordinator / Active Volunteer">
+          </div>
         </div>
+
+        <!-- Up to 3 Compressed Images (<= 8KB automatic compression) -->
+        <div class="form-field">
+          <label>Blog Images (Up to 3 Photos - Auto-compressed to &le; 8 KB each)</label>
+          <div style="background: #fafbfa; border: 1.5px dashed var(--border); border-radius: var(--radius-sm); padding: 16px; text-align: center;">
+            <input type="file" id="blogMultiImageFile" accept="image/*" multiple style="display: none;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('blogMultiImageFile').click()">
+              📷 Choose Up to 3 Images
+            </button>
+            <p style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 8px;">
+              Automatic ultra-compression (&le; 8KB) keeps site super-fast and uses minimal database storage.
+            </p>
+            <div id="blogImagesPreview" style="display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap;"></div>
+          </div>
+        </div>
+
         <div class="form-field">
           <label for="blogExcerptInput">Short Excerpt / Description</label>
           <textarea id="blogExcerptInput" rows="3" placeholder="Brief summary of the article..." required></textarea>
@@ -587,17 +616,25 @@
             <input type="text" id="fbNameInput" placeholder="e.g. Aniket Sen" required>
           </div>
           <div class="form-field">
-            <label for="fbDistrictInput">District & State</label>
-            <input type="text" id="fbDistrictInput" placeholder="e.g. Kolkata District, West Bengal" required>
+            <label for="fbDistrictInput">City / District</label>
+            <input type="text" id="fbDistrictInput" placeholder="e.g. Kolkata / Nadia" required>
           </div>
         </div>
-        <div class="form-field">
-          <label for="fbRatingInput">Rating (Stars)</label>
-          <select id="fbRatingInput">
-            <option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ (5 Stars)</option>
-            <option value="⭐⭐⭐⭐">⭐⭐⭐⭐ (4 Stars)</option>
-            <option value="⭐⭐⭐">⭐⭐⭐ (3 Stars)</option>
-          </select>
+        <div class="grid-2">
+          <div class="form-field">
+            <label for="fbRoleInput">Post / Designation in GBI (Optional)</label>
+            <input type="text" id="fbRoleInput" placeholder="e.g. Volunteer / Supporter">
+          </div>
+          <div class="form-field">
+            <label for="fbRatingInput">Rating (Stars)</label>
+            <select id="fbRatingInput">
+              <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
+              <option value="4">⭐⭐⭐⭐ (4 Stars)</option>
+              <option value="3">⭐⭐⭐ (3 Stars)</option>
+              <option value="2">⭐⭐ (2 Stars)</option>
+              <option value="1">⭐ (1 Star)</option>
+            </select>
+          </div>
         </div>
         <div class="form-field">
           <label for="fbQuoteInput">Feedback Quote</label>

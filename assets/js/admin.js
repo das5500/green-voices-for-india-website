@@ -559,47 +559,125 @@ window.deleteBlog = function(id) {
   }
 };
 
-// Handle Image File Upload directly to Firebase Storage
-const blogImageFileInput = document.getElementById('blogImageFile');
-if (blogImageFileInput) {
-  blogImageFileInput.addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+// Helper function: Compress image to target size <= 8 KB (8192 bytes) using HTML5 Canvas
+async function compressImageTo8KB(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = reject;
+      img.onload = () => {
+        let maxDim = 400; // max width or height
+        let width = img.width;
+        let height = img.height;
 
-    const thumbInput = document.getElementById('blogThumbInput');
-    showToast('⏳ Uploading image to Firebase Storage...');
+        if (width > height) {
+          if (width > maxDim) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          }
+        } else {
+          if (height > maxDim) {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
 
-    if (fbStorage) {
-      try {
-        const storageRef = fbStorage.ref('blog_images/' + Date.now() + '_' + file.name);
-        const snapshot = await storageRef.put(file);
-        const downloadUrl = await snapshot.ref.getDownloadURL();
-        thumbInput.value = downloadUrl;
-        showToast('✅ Image uploaded to Firebase Cloud!');
-      } catch (err) {
-        console.warn('Storage upload note:', err.message);
-        // Fallback to local DataURL for preview
-        const reader = new FileReader();
-        reader.onload = (re) => {
-          thumbInput.value = re.target.result;
-          showToast('✅ Image loaded!');
-        };
-        reader.readAsDataURL(file);
-      }
-    } else {
-      const reader = new FileReader();
-      reader.onload = (re) => {
-        thumbInput.value = re.target.result;
-        showToast('✅ Image loaded!');
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // Iterative compression to get <= 8KB (8192 bytes)
+        let quality = 0.65;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+        // While base64 size is > 8KB (~10,900 chars), scale down canvas & quality
+        while (dataUrl.length > 10920 && (quality > 0.1 || width > 120)) {
+          if (quality > 0.25) {
+            quality -= 0.1;
+          } else {
+            width = Math.round(width * 0.8);
+            height = Math.round(height * 0.8);
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(img, 0, 0, width, height);
+            quality = 0.45;
+          }
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+
+        // Calculate size in KB for transparency
+        const approxKB = (dataUrl.length * 0.75 / 1024).toFixed(1);
+        resolve({ dataUrl, approxKB });
       };
-      reader.readAsDataURL(file);
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// Global active blog images storage for current edit/create session
+let currentBlogImages = [];
+
+function renderBlogImagesPreview() {
+  const container = document.getElementById('blogImagesPreview');
+  if (!container) return;
+  container.innerHTML = '';
+  currentBlogImages.forEach((imgObj, idx) => {
+    const div = document.createElement('div');
+    div.style.cssText = 'position: relative; width: 85px; height: 85px; border-radius: 8px; overflow: hidden; border: 1.5px solid #064b27; box-shadow: 0 2px 8px rgba(0,0,0,0.1);';
+    div.innerHTML = `
+      <img src="${imgObj.dataUrl || imgObj}" style="width:100%; height:100%; object-fit: cover;">
+      <span style="position: absolute; bottom: 2px; left: 2px; background: rgba(0,0,0,0.7); color: #fff; font-size: 0.65rem; padding: 1px 4px; border-radius: 4px;">${imgObj.approxKB ? imgObj.approxKB + ' KB' : '≤8KB'}</span>
+      <button type="button" onclick="removeBlogImage(${idx})" style="position: absolute; top: 2px; right: 2px; background: rgba(217,56,58,0.9); color: white; border: none; border-radius: 50%; width: 20px; height: 20px; cursor: pointer; font-size: 0.75rem; display: flex; align-items: center; justify-content: center;">&times;</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+window.removeBlogImage = function(index) {
+  currentBlogImages.splice(index, 1);
+  renderBlogImagesPreview();
+};
+
+// Handle Multi-Image Upload (Max 3, Auto compressed <= 8KB)
+const blogMultiImageInput = document.getElementById('blogMultiImageFile');
+if (blogMultiImageInput) {
+  blogMultiImageInput.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files);
+    if (!files.length) return;
+
+    if (currentBlogImages.length + files.length > 3) {
+      alert('You can upload a maximum of 3 images per blog post.');
+      return;
     }
+
+    showToast('⏳ Compressing images to ≤ 8KB...');
+
+    for (const file of files) {
+      if (currentBlogImages.length >= 3) break;
+      try {
+        const compressed = await compressImageTo8KB(file);
+        currentBlogImages.push(compressed);
+      } catch (err) {
+        console.error('Image compression failed:', err);
+      }
+    }
+
+    renderBlogImagesPreview();
+    showToast(`✅ ${currentBlogImages.length} image(s) compressed and ready (≤ 8KB)!`);
+    blogMultiImageInput.value = '';
   });
 }
 
 openAddBlogModal.addEventListener('click', () => {
   document.getElementById('blogEditId').value = '';
   blogModalForm.reset();
+  currentBlogImages = [];
+  renderBlogImagesPreview();
   document.getElementById('blogModalTitle').textContent = 'Create Blog Post';
   blogModal.classList.add('active');
 });
@@ -607,19 +685,60 @@ openAddBlogModal.addEventListener('click', () => {
 closeBlogModal.addEventListener('click', () => blogModal.classList.remove('active'));
 cancelBlogModal.addEventListener('click', () => blogModal.classList.remove('active'));
 
+window.editBlog = function(id) {
+  const b = currentData.blogs.find(item => item.id === id);
+  if (!b) return;
+  document.getElementById('blogEditId').value = b.id;
+  document.getElementById('blogCategoryInput').value = b.category || 'General';
+  document.getElementById('blogDateInput').value = b.date || '';
+  document.getElementById('blogTitleInput').value = b.title || '';
+  document.getElementById('blogAuthorName').value = (b.author && b.author.name && b.author.name !== 'GBI Admin') ? b.author.name : '';
+  document.getElementById('blogAuthorCity').value = (b.author && b.author.city) ? b.author.city : '';
+  document.getElementById('blogAuthorRole').value = (b.author && b.author.role) ? b.author.role : '';
+  document.getElementById('blogExcerptInput').value = b.excerpt || '';
+
+  // Load existing images
+  if (Array.isArray(b.images) && b.images.length > 0) {
+    currentBlogImages = b.images.map(img => typeof img === 'string' ? { dataUrl: img, approxKB: '≤8' } : img);
+  } else if (b.thumb) {
+    currentBlogImages = [{ dataUrl: b.thumb, approxKB: '≤8' }];
+  } else {
+    currentBlogImages = [];
+  }
+  renderBlogImagesPreview();
+
+  document.getElementById('blogModalTitle').textContent = 'Edit Blog Post';
+  blogModal.classList.add('active');
+};
+
 blogModalForm.addEventListener('submit', (e) => {
   e.preventDefault();
   const id = document.getElementById('blogEditId').value;
   const category = document.getElementById('blogCategoryInput').value.trim();
   const date = document.getElementById('blogDateInput').value.trim();
   const title = document.getElementById('blogTitleInput').value.trim();
-  const thumb = document.getElementById('blogThumbInput').value.trim();
   const excerpt = document.getElementById('blogExcerptInput').value.trim();
+
+  // Author details (defaults to GBI Admin if blank)
+  const rawAuthorName = document.getElementById('blogAuthorName').value.trim();
+  const authorName = rawAuthorName || 'GBI Admin';
+  const authorCity = document.getElementById('blogAuthorCity').value.trim();
+  const authorRole = document.getElementById('blogAuthorRole').value.trim();
+
+  const author = {
+    name: authorName,
+    city: authorCity,
+    role: authorRole
+  };
+
+  // Up to 3 compressed images (template/dataUrl format)
+  const images = currentBlogImages.map(img => img.dataUrl || img).slice(0, 3);
+  const primaryThumb = images.length > 0 ? images[0] : 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=700&q=80';
 
   if (id) {
     const idx = currentData.blogs.findIndex(b => b.id === id);
     if (idx !== -1) {
-      currentData.blogs[idx] = { id, category, date, title, thumb, excerpt };
+      currentData.blogs[idx] = { id, category, date, title, excerpt, author, images, thumb: primaryThumb };
     }
   } else {
     currentData.blogs.push({
@@ -627,8 +746,10 @@ blogModalForm.addEventListener('submit', (e) => {
       category,
       date,
       title,
-      thumb,
-      excerpt
+      excerpt,
+      author,
+      images,
+      thumb: primaryThumb
     });
   }
 
@@ -652,10 +773,12 @@ function renderFeedbackTable() {
   feedbackTableBody.innerHTML = '';
   currentData.feedbacks.forEach((fb) => {
     const tr = document.createElement('tr');
+    const starsDisplay = typeof fb.rating === 'number' ? '⭐'.repeat(fb.rating) : (fb.rating || '⭐⭐⭐⭐⭐');
+    const roleBadge = fb.role ? `<br><small style="color:var(--leaf);">${fb.role}</small>` : '';
     tr.innerHTML = `
-      <td><strong>${fb.name}</strong></td>
-      <td>${fb.district}</td>
-      <td>${fb.rating}</td>
+      <td><strong>${fb.name}</strong>${roleBadge}</td>
+      <td>${fb.district || fb.city || 'India'}</td>
+      <td>${starsDisplay}</td>
       <td style="max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${fb.quote}</td>
       <td>
         <div class="action-btns">
@@ -672,10 +795,22 @@ window.editFeedback = function(id) {
   const fb = currentData.feedbacks.find(item => item.id === id);
   if (!fb) return;
   document.getElementById('feedbackEditId').value = fb.id;
-  document.getElementById('fbNameInput').value = fb.name;
-  document.getElementById('fbDistrictInput').value = fb.district;
-  document.getElementById('fbRatingInput').value = fb.rating;
-  document.getElementById('fbQuoteInput').value = fb.quote;
+  document.getElementById('fbNameInput').value = fb.name || '';
+  document.getElementById('fbDistrictInput').value = fb.district || fb.city || '';
+  document.getElementById('fbRoleInput').value = fb.role || '';
+  
+  // Rating conversion
+  let rVal = '5';
+  if (typeof fb.rating === 'number') rVal = String(fb.rating);
+  else if (typeof fb.rating === 'string') {
+    if (fb.rating.includes('5')) rVal = '5';
+    else if (fb.rating.includes('4')) rVal = '4';
+    else if (fb.rating.includes('3')) rVal = '3';
+    else if (fb.rating.includes('2')) rVal = '2';
+    else if (fb.rating.includes('1')) rVal = '1';
+  }
+  document.getElementById('fbRatingInput').value = rVal;
+  document.getElementById('fbQuoteInput').value = fb.quote || '';
   document.getElementById('feedbackModalTitle').textContent = 'Edit Testimonial';
   feedbackModal.classList.add('active');
 };
@@ -691,6 +826,7 @@ window.deleteFeedback = function(id) {
 openAddFeedbackModal.addEventListener('click', () => {
   document.getElementById('feedbackEditId').value = '';
   feedbackModalForm.reset();
+  document.getElementById('fbRatingInput').value = '5';
   document.getElementById('feedbackModalTitle').textContent = 'Add Testimonial';
   feedbackModal.classList.add('active');
 });
@@ -703,20 +839,24 @@ feedbackModalForm.addEventListener('submit', (e) => {
   const id = document.getElementById('feedbackEditId').value;
   const name = document.getElementById('fbNameInput').value.trim();
   const district = document.getElementById('fbDistrictInput').value.trim();
-  const rating = document.getElementById('fbRatingInput').value;
+  const role = document.getElementById('fbRoleInput').value.trim();
+  const ratingNum = parseInt(document.getElementById('fbRatingInput').value, 10) || 5;
+  const ratingStars = '⭐'.repeat(ratingNum);
   const quote = document.getElementById('fbQuoteInput').value.trim();
 
   if (id) {
     const idx = currentData.feedbacks.findIndex(f => f.id === id);
     if (idx !== -1) {
-      currentData.feedbacks[idx] = { id, name, district, rating, quote };
+      currentData.feedbacks[idx] = { id, name, district, city: district, role, rating: ratingStars, quote };
     }
   } else {
-    currentData.feedbacks.push({
+    currentData.feedbacks.unshift({
       id: Date.now().toString(),
       name,
       district,
-      rating,
+      city: district,
+      role,
+      rating: ratingStars,
       quote
     });
   }

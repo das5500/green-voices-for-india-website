@@ -197,5 +197,86 @@
     </div>
   </footer>
 
+  <!-- Firebase Realtime Database SDK (Fast & Lightweight CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- Live Dynamic Blog Posts Loader -->
+  <script>
+    (function initBlogPage() {
+      const STORAGE_KEY = 'GVI_LIVE_DATA_V1';
+      const container = document.getElementById('blogGridContainer');
+
+      function renderBlogs(blogs) {
+        if (!container || !Array.isArray(blogs) || blogs.length === 0) return;
+        container.innerHTML = blogs.map(b => {
+          const authorName = (b.author && b.author.name) ? b.author.name : 'GBI Admin';
+          const authorCity = (b.author && b.author.city) ? ` • ${b.author.city}` : '';
+          const authorRole = (b.author && b.author.role) ? ` (${b.author.role})` : '';
+          const primaryThumb = (Array.isArray(b.images) && b.images.length > 0) ? b.images[0] : (b.thumb || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=700&q=80');
+
+          // Multi-image thumbnail gallery strip if more than 1 image
+          let multiImagesHtml = '';
+          if (Array.isArray(b.images) && b.images.length > 1) {
+            multiImagesHtml = `
+              <div style="display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; padding-bottom: 4px;">
+                ${b.images.map((img, i) => `
+                  <img src="${img}" alt="Blog photo ${i+1}" style="width: 65px; height: 65px; object-fit: cover; border-radius: 6px; border: 1px solid #d5e5d8;">
+                `).join('')}
+              </div>
+            `;
+          }
+
+          return `
+            <article class="blog-card" style="background: #ffffff; border-radius: var(--radius-md); border: 1px solid var(--border-light); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: var(--transition);">
+              <div style="height: 220px; background: url('${primaryThumb}') center/cover no-repeat; position: relative;">
+                <span style="position: absolute; top: 14px; left: 14px; background: var(--forest); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">${b.category || 'Environmental'}</span>
+              </div>
+              <div style="padding: 24px; flex-grow: 1; display: flex; flex-direction: column;">
+                <div style="font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 8px;">
+                  📅 ${b.date} • <strong style="color:var(--forest);">${authorName}</strong>${authorRole}${authorCity}
+                </div>
+                <h2 style="font-size: 1.3rem; margin-bottom: 12px; line-height: 1.35; color: var(--forest-dark);">${b.title}</h2>
+                <p style="color: var(--ink-muted); font-size: 0.95rem; line-height: 1.6; flex-grow: 1;">
+                  ${b.excerpt}
+                </p>
+                ${multiImagesHtml}
+                <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #edf4ee; display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 0.85rem; color: var(--leaf); font-weight: 700;">Author: ${authorName}</span>
+                  <span style="font-size: 0.8rem; color: #8fae93;">Story</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Step 1: Render cached data
+      try {
+        const local = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (local && local.blogs) renderBlogs(local.blogs);
+      } catch (e) {}
+
+      // Step 2: Listen live from Firebase
+      const firebaseConfig = {
+        apiKey: "AIzaSyBzyzpRhJav5wuz_3YM7Aqu4kRJOlQx9iM",
+        authDomain: "greenvoiceforindia.firebaseapp.com",
+        databaseURL: "https://greenvoiceforindia-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "greenvoiceforindia",
+        storageBucket: "greenvoiceforindia.firebasestorage.app",
+        messagingSenderId: "247085809003",
+        appId: "1:247085809003:web:085a120667b581e1a0a02e",
+        measurementId: "G-9S580Z7YER"
+      };
+
+      if (typeof firebase !== 'undefined') {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        firebase.database().ref('gvi_website_data/blogs').on('value', (snap) => {
+          const blogs = snap.val();
+          if (blogs) renderBlogs(blogs);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
