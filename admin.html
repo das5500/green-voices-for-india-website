@@ -470,6 +470,20 @@
               </button>
             </div>
 
+            <!-- Webhook Connection Status / Input -->
+            <div style="background: #fbfdfb; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 20px;">
+              <label for="adminScriptUrlInput" style="display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem;">
+                🔗 Google Apps Script Web App Deployment URL
+              </label>
+              <div style="display: flex; gap: 10px;">
+                <input type="url" id="adminScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" style="flex: 1; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);">
+                <button type="button" id="saveScriptUrlBtn" class="btn btn-primary btn-sm">Save Webhook</button>
+              </div>
+              <p style="font-size: 0.8rem; color: var(--ink-muted); margin-top: 6px;">
+                Paste the URL generated after clicking <em>Deploy &gt; New deployment &gt; Web app</em> in Google Sheets.
+              </p>
+            </div>
+
             <!-- Embedded Live Google Sheet View -->
             <div style="border-radius: var(--radius-sm); overflow: hidden; border: 1.5px solid var(--border); box-shadow: var(--shadow-sm); height: 600px; background: #ffffff;">
               <iframe id="sheetIframe" src="https://docs.google.com/spreadsheets/d/1lhodYvDMtFpOmsyC_ruyTwhimqlpEyqpOYFaI2pu03c/preview" style="width: 100%; height: 100%; border: none;"></iframe>

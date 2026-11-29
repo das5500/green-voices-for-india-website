@@ -24,8 +24,8 @@
     const statusBox = document.getElementById('formStatus');
     const submitBtn = document.getElementById('submitBtn');
 
-    // IMPORTANT: Paste your Google Apps Script Webhook URL below:
-    const SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL';
+    // Webhook URL can be set here or configured from Admin Panel
+    let SCRIPT_URL = localStorage.getItem('GVI_GOOGLE_SCRIPT_URL') || 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL';
 
     if (form) {
       form.addEventListener('submit', async (e) => {
@@ -48,47 +48,54 @@
         submitBtn.innerHTML = '<span>Submitting Membership Application...</span>';
         submitBtn.style.opacity = '0.7';
 
-        // Prepare JSON payload matching user's Google Sheet columns:
-        // fullName, email, phone, district, source, queries
-        const payload = {
-          fullName: name,
-          email: email,
-          phone: phone,
-          district: district,
-          source: referralSource,
-          queries: questions
-        };
+        // Check if Webhook URL is configured
+        SCRIPT_URL = localStorage.getItem('GVI_GOOGLE_SCRIPT_URL') || SCRIPT_URL;
 
-        if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL') {
+        if (!SCRIPT_URL || SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL') {
           setTimeout(() => {
             submitBtn.innerHTML = '<span>Join as a GVI Member →</span>';
             submitBtn.style.opacity = '1';
-            statusBox.className = 'form-status success';
-            statusBox.innerHTML = '🎉 <strong>Welcome to GVI!</strong><br><small>Apnar application submit hoyeche (Google Apps Script Webhook URL connect korle direct sheet-e row add hobe).</small>';
+            statusBox.className = 'form-status error';
+            statusBox.innerHTML = '⚠️ <strong>Webhook URL missing:</strong> Please deploy Google Apps Script as Web App and paste the URL in the Admin Panel or in code.';
             statusBox.style.display = 'block';
-            form.reset();
-          }, 800);
+          }, 600);
           return;
         }
 
+        // Format as FormData (standard form-encoded) - 100% reliable with Google Apps Script doPost(e)
+        const formData = new URLSearchParams();
+        formData.append('fullName', name);
+        formData.append('name', name);
+        formData.append('email', email);
+        formData.append('phone', phone);
+        formData.append('district', district);
+        formData.append('source', referralSource);
+        formData.append('referral_source', referralSource);
+        formData.append('queries', questions);
+        formData.append('questions', questions);
+
         try {
-          const res = await fetch(SCRIPT_URL, {
+          // Google Apps Script requires mode: 'no-cors' to avoid browser CORS blockage
+          await fetch(SCRIPT_URL, {
             method: 'POST',
-            mode: 'no-cors', // Google Apps Script Web App redirects work with no-cors or JSON
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+            mode: 'no-cors',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: formData.toString()
           });
 
           statusBox.className = 'form-status success';
-          statusBox.innerHTML = '🎉 Dhonnobad! Apnar member request Google Sheet-e add hoyeche.';
+          statusBox.innerHTML = '🎉 <strong>Dhonnobad!</strong> Apnar information Google Sheet-e add hoye geche.';
+          statusBox.style.display = 'block';
           form.reset();
         } catch (err) {
           statusBox.className = 'form-status error';
           statusBox.innerHTML = '❌ Kono karone submit hoyni. Doya kore abar cheshta korun.';
+          statusBox.style.display = 'block';
         } finally {
           submitBtn.innerHTML = '<span>Join as a GVI Member →</span>';
           submitBtn.style.opacity = '1';
-          statusBox.style.display = 'block';
         }
       });
     }

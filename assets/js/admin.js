@@ -862,7 +862,26 @@ feedbackModalForm.addEventListener('submit', (e) => {
   feedbackModal.classList.remove('active');
 });
 
-// Seed Initial Data Button
+// Webhook URL Save Button in Member Submissions Tab
+const adminScriptUrlInput = document.getElementById('adminScriptUrlInput');
+const saveScriptUrlBtn = document.getElementById('saveScriptUrlBtn');
+
+if (adminScriptUrlInput) {
+  adminScriptUrlInput.value = localStorage.getItem('GVI_GOOGLE_SCRIPT_URL') || '';
+}
+
+if (saveScriptUrlBtn) {
+  saveScriptUrlBtn.addEventListener('click', () => {
+    const url = adminScriptUrlInput.value.trim();
+    if (url) {
+      localStorage.setItem('GVI_GOOGLE_SCRIPT_URL', url);
+      showToast('✅ Google Apps Script Webhook URL saved!');
+    } else {
+      localStorage.removeItem('GVI_GOOGLE_SCRIPT_URL');
+      showToast('ℹ️ Webhook URL cleared.');
+    }
+  });
+}
 const seedBtn = document.getElementById('seedDefaultDataBtn');
 if (seedBtn) {
   seedBtn.addEventListener('click', () => {
