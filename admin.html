@@ -101,6 +101,10 @@
           <span class="icon">💬</span>
           <span>Feedback / Reviews</span>
         </button>
+        <button class="nav-item" data-tab="membersTab">
+          <span class="icon">📋</span>
+          <span>Member Submissions</span>
+        </button>
         <button class="nav-item" data-tab="configTab">
           <span class="icon">⚙️</span>
           <span>Firebase Setup</span>
@@ -440,6 +444,35 @@
                   <!-- Populated by JS -->
                 </tbody>
               </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: MEMBER SUBMISSIONS (Direct Google Sheet Integration) -->
+        <section id="membersTab" class="dashboard-tab">
+          <div class="card">
+            <div class="card-header flex-between">
+              <div>
+                <h2>GVI Member Applications (Google Sheet)</h2>
+                <p>Live responses from the website enrollment form stored directly in your Google Spreadsheet.</p>
+              </div>
+              <a href="https://docs.google.com/spreadsheets/d/1lhodYvDMtFpOmsyC_ruyTwhimqlpEyqpOYFaI2pu03c/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn btn-forest">
+                Open in Google Sheets ↗
+              </a>
+            </div>
+
+            <div class="alert-box info" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                📊 <strong>Google Sheet Linked:</strong> Responses are added directly to the sheet. Admin can view, filter or download CSV anytime.
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('sheetIframe').src = document.getElementById('sheetIframe').src">
+                🔄 Refresh Sheet View
+              </button>
+            </div>
+
+            <!-- Embedded Live Google Sheet View -->
+            <div style="border-radius: var(--radius-sm); overflow: hidden; border: 1.5px solid var(--border); box-shadow: var(--shadow-sm); height: 600px; background: #ffffff;">
+              <iframe id="sheetIframe" src="https://docs.google.com/spreadsheets/d/1lhodYvDMtFpOmsyC_ruyTwhimqlpEyqpOYFaI2pu03c/preview" style="width: 100%; height: 100%; border: none;"></iframe>
             </div>
           </div>
         </section>

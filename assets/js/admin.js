@@ -285,6 +285,7 @@ const tabTitles = {
   activitiesTab: { title: 'What We Do', sub: 'Customize the 3 activity areas.' },
   blogTab: { title: 'Blog & Articles', sub: 'Manage articles shown in blog previews and main blog page.' },
   feedbackTab: { title: 'Community Feedback', sub: 'Manage testimonials and reviews from volunteers and citizens.' },
+  membersTab: { title: 'Member Applications', sub: 'Live responses from the enrollment form stored in your Google Sheet.' },
   configTab: { title: 'Firebase Cloud Database', sub: 'Optional Google Firebase connection settings.' }
 };
 
