@@ -3,8 +3,8 @@
  * 
  * Instructions:
  * 1. Open Google Sheets (https://sheets.new)
- * 2. In the first row (A1 to H1), write these column headers:
- *    Timestamp | Full Name | District | WhatsApp Number | Current Skills | Future Work Interest | Referral Source (How did you know about GVI?) | Additional Skills & Ideas
+ * 2. In the first row (A1 to G1), write these column headers:
+ *    Timestamp | Full Name | Email Address | Phone / WhatsApp | District / City | Referral Source (How heard about GVI) | Questions / Message
  * 
  * 3. In Google Sheets top menu, click: Extensions > Apps Script
  * 4. Delete any code in Code.gs, paste this entire file's content into Code.gs
@@ -25,24 +25,22 @@ function doPost(e) {
     
     // Extract parameters sent by the website form
     var name = e.parameter.name || "";
+    var email = e.parameter.email || "";
+    var phone = e.parameter.phone || "";
     var district = e.parameter.district || "";
-    var whatsapp = e.parameter.whatsapp || "";
-    var skills = e.parameter.skills || "";
-    var future_work = e.parameter.future_work || "";
     var referral_source = e.parameter.referral_source || "";
-    var additional_skills = e.parameter.additional_skills || "";
+    var questions = e.parameter.questions || "";
     var timestamp = new Date();
 
     // Append new row into the sheet in exact column order
     sheet.appendRow([
       timestamp,
       name,
+      email,
+      phone,
       district,
-      whatsapp,
-      skills,
-      future_work,
       referral_source,
-      additional_skills
+      questions
     ]);
 
     return ContentService

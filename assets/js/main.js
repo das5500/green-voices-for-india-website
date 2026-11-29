@@ -19,12 +19,10 @@
     if (navBackdrop) navBackdrop.addEventListener('click', closeNav);
     navLinks.forEach(link => link.addEventListener('click', closeNav));
 
-    // 2. Form Submission with Validation
+    // 2. Member Enrollment Form Submission
     const form = document.getElementById('gviForm');
     const statusBox = document.getElementById('formStatus');
     const submitBtn = document.getElementById('submitBtn');
-    const skillsError = document.getElementById('skillsError');
-    const futureWorkError = document.getElementById('futureWorkError');
 
     // IMPORTANT: Paste your Google Apps Script Webhook URL below:
     const SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL';
@@ -33,50 +31,54 @@
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
 
-        const selectedSkills = Array.from(form.querySelectorAll('input[name="skills"]:checked')).map(el => el.value);
-        const selectedFutureWork = Array.from(form.querySelectorAll('input[name="future_work"]:checked')).map(el => el.value);
+        const name = document.getElementById('name').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const district = document.getElementById('district').value.trim();
+        const referralSource = document.getElementById('referralSource').value;
+        const questions = document.getElementById('questions').value.trim();
 
-        let hasError = false;
-
-        if (selectedSkills.length === 0) {
-          skillsError.classList.add('active');
-          hasError = true;
-        } else {
-          skillsError.classList.remove('active');
-        }
-
-        if (selectedFutureWork.length === 0) {
-          futureWorkError.classList.add('active');
-          hasError = true;
-        } else {
-          futureWorkError.classList.remove('active');
-        }
-
-        if (hasError) {
+        if (!name || !email || !phone || !district || !referralSource) {
           statusBox.className = 'form-status error';
-          statusBox.innerHTML = '⚠️ Please select at least one skill and one future work option.';
+          statusBox.innerHTML = '⚠️ Please fill out all required fields marked with *.';
           statusBox.style.display = 'block';
           return;
         }
 
-        submitBtn.innerHTML = '<span>Submitting Enrollment...</span>';
+        submitBtn.innerHTML = '<span>Submitting Membership Application...</span>';
         submitBtn.style.opacity = '0.7';
 
         const formData = new FormData();
-        formData.append('name', document.getElementById('name').value.trim());
-        formData.append('district', document.getElementById('district').value.trim());
-        formData.append('whatsapp', document.getElementById('whatsapp').value.trim());
-        formData.append('skills', selectedSkills.join(', '));
-        formData.append('future_work', selectedFutureWork.join(', '));
-        formData.append('referral_source', document.getElementById('referralSource').value);
-        formData.append('additional_skills', document.getElementById('additionalSkills').value.trim());
+        formData.append('name', name);
+        formData.append('email', email);
+        formData.append('phone', phone);
+        formData.append('district', district);
+        formData.append('referral_source', referralSource);
+        formData.append('questions', questions);
+
+        // Also save member enrollment directly into Firebase Realtime Database
+        if (typeof firebase !== 'undefined' && firebase.apps.length) {
+          try {
+            firebase.database().ref('member_applications').push({
+              name,
+              email,
+              phone,
+              district,
+              referralSource,
+              questions,
+              appliedAt: new Date().toISOString()
+            });
+          } catch (err) {
+            console.log('Firebase member record note:', err);
+          }
+        }
 
         if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL') {
           setTimeout(() => {
-            submitBtn.innerHTML = '<span>Submit Member Enrollment</span>';
+            submitBtn.innerHTML = '<span>Join as a GVI Member →</span>';
             submitBtn.style.opacity = '1';
             statusBox.className = 'form-status success';
-            statusBox.innerHTML = '🎉 <strong>Request validated & recorded!</strong><br><small>Ready to connect to Google Sheet / Excel Webhook.</small>';
+            statusBox.innerHTML = '🎉 <strong>Welcome to GVI!</strong><br><small>Apnar member application record hoye geche. Amra khub shiggroi apnar sathe jogajog korbo.</small>';
             statusBox.style.display = 'block';
             form.reset();
           }, 800);
@@ -88,7 +90,7 @@
           const json = await res.json();
           if (json.result === 'success') {
             statusBox.className = 'form-status success';
-            statusBox.innerHTML = '🎉 Dhonnobad! Apnar request Google Sheet-e add hoyeche.';
+            statusBox.innerHTML = '🎉 Dhonnobad! Apnar member request Google Sheet-e add hoyeche.';
             form.reset();
           } else {
             throw new Error();
@@ -97,7 +99,7 @@
           statusBox.className = 'form-status error';
           statusBox.innerHTML = '❌ Kono karone submit hoyni. Doya kore abar cheshta korun.';
         } finally {
-          submitBtn.innerHTML = '<span>Submit Member Enrollment</span>';
+          submitBtn.innerHTML = '<span>Join as a GVI Member →</span>';
           submitBtn.style.opacity = '1';
           statusBox.style.display = 'block';
         }

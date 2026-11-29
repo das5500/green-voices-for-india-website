@@ -442,98 +442,60 @@
     <section class="join-section" id="join">
       <div class="wrap" style="text-align: center;">
         <div class="section-tag" style="background: rgba(255,255,255,0.15); color: #ffffff;">Be Part of the Change</div>
-        <h2 class="section-title" style="color: #ffffff;">Active Member Skills & Interest Form</h2>
-        <p class="section-lead" style="color: #e2f0e0; margin: 0 auto;">
-          Join the Green Voices for India community circle. Share your skills and interests to build a sustainable future together.
+        <h2 class="section-title" style="color: #ffffff;">Join as a GVI Member</h2>
+        <p class="section-lead" style="color: #e2f0e0; margin: 0 auto 30px;">
+          Become an active member of Green Voices for India. Fill out this simple form to get connected with our nationwide green community.
         </p>
 
         <div class="form-wrapper">
           <form id="gviForm" class="gvi-form">
             <!-- 1. Full name -->
             <div class="form-group">
-              <label for="name">1. Full Name <span class="req-star">*</span></label>
+              <label for="name">Full Name <span class="req-star">*</span></label>
               <input type="text" id="name" name="name" class="form-control" placeholder="Enter your full name" required>
             </div>
 
-            <!-- 2. District & WhatsApp Number -->
+            <!-- 2. Email & Phone Number -->
             <div class="form-row">
               <div class="form-group">
-                <label for="district">2. District <span class="req-star">*</span></label>
-                <input type="text" id="district" name="district" class="form-control" placeholder="e.g. Kolkata / North 24 Parganas / Nadia" required>
+                <label for="email">Email Address <span class="req-star">*</span></label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="e.g. name@example.com" required>
               </div>
               <div class="form-group">
-                <label for="whatsapp">3. WhatsApp Number <span class="req-star">*</span></label>
-                <input type="tel" id="whatsapp" name="whatsapp" class="form-control" placeholder="e.g. 9876543210" required>
+                <label for="phone">Phone / WhatsApp Number <span class="req-star">*</span></label>
+                <input type="tel" id="phone" name="phone" class="form-control" placeholder="e.g. 9876543210" required>
               </div>
             </div>
 
-            <!-- 4. Which skills do you currently have -->
-            <div class="form-group">
-              <label>4. Which skills do you currently have? <span class="req-star">*</span> <small style="color: #666; font-weight: normal;">(Select at least one)</small></label>
-              <div class="checkbox-grid">
-                <label class="custom-check"><input type="checkbox" name="skills" value="Video Making"><span>Video Making</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Video Editing"><span>Video Editing</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Graphic Designing"><span>Graphic Designing</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Thumbnail Designing"><span>Thumbnail Designing</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Photography"><span>Photography</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Script Writing"><span>Script Writing</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Content Writing"><span>Content Writing</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Research"><span>Research</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Voice-over"><span>Voice-over</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Public Speaking"><span>Public Speaking</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Hosting"><span>Hosting</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Animation"><span>Animation</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="AI video creation"><span>AI video creation</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Social Media Management"><span>Social Media Management</span></label>
-                <label class="custom-check"><input type="checkbox" name="skills" value="Community Coordination"><span>Community Coordination</span></label>
+            <!-- 3. District & Referral Source -->
+            <div class="form-row">
+              <div class="form-group">
+                <label for="district">District / City <span class="req-star">*</span></label>
+                <input type="text" id="district" name="district" class="form-control" placeholder="e.g. Kolkata / Nadia / Howrah" required>
               </div>
-              <div id="skillsError" class="field-error">Please select at least one skill.</div>
-            </div>
-
-            <!-- 5. Future Work Interest -->
-            <div class="form-group">
-              <label>5. What kind of work would you like to do in the future? <span class="req-star">*</span> <small style="color: #666; font-weight: normal;">(Select at least one)</small></label>
-              <div class="checkbox-grid">
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Content Creation"><span>Content Creation</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Environmental Activities"><span>Environmental Activities</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Social Awareness"><span>Social Awareness</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Educational Support"><span>Educational Support</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Community Research"><span>Community Research</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Social Media Work"><span>Social Media Work</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Event/Activity Planning"><span>Event/Activity Planning</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Field Activities"><span>Field Activities</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Fundraising/Contribution Planing"><span>Fundraising/Contribution Planing</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Documentation"><span>Documentation</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Teaching/Educational Support"><span>Teaching/Educational Support</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Environmental Awareness"><span>Environmental Awareness</span></label>
-                <label class="custom-check"><input type="checkbox" name="future_work" value="Any task where help is needed"><span>Any task where help is needed</span></label>
+              <div class="form-group">
+                <label for="referralSource">How did you hear about GVI? <span class="req-star">*</span></label>
+                <select id="referralSource" name="referral_source" class="form-control" required>
+                  <option value="" disabled selected>-- Select an option --</option>
+                  <option value="Instagram / Social Media">Instagram / Social Media</option>
+                  <option value="WhatsApp Group / Community Message">WhatsApp Group / Community Message</option>
+                  <option value="YouTube">YouTube</option>
+                  <option value="Friends / Family / Word of Mouth">Friends / Family / Word of Mouth</option>
+                  <option value="College / School Event / Campus Drive">College / School Event / Campus Drive</option>
+                  <option value="GVI Leader / Member Referral">GVI Leader / Member Referral</option>
+                  <option value="Other">Other</option>
+                </select>
               </div>
-              <div id="futureWorkError" class="field-error">Please select at least one future work option.</div>
             </div>
 
-            <!-- Referral Source (How did you know about GVI?) -->
+            <!-- 4. Questions or Inquiries -->
             <div class="form-group">
-              <label for="referralSource">How did you hear about Green Voices for India (GVI)? <span class="req-star">*</span></label>
-              <select id="referralSource" name="referral_source" class="form-control" required>
-                <option value="" disabled selected>-- Select an option --</option>
-                <option value="Instagram / Social Media">Instagram / Social Media</option>
-                <option value="WhatsApp Group / Community Message">WhatsApp Group / Community Message</option>
-                <option value="YouTube">YouTube</option>
-                <option value="Friends / Family / Word of Mouth">Friends / Family / Word of Mouth</option>
-                <option value="College / School Event / Campus Drive">College / School Event / Campus Drive</option>
-                <option value="GVI Leader / Existing Member Referral">GVI Leader / Existing Member Referral</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            <!-- 6. Additional Skills or Ideas -->
-            <div class="form-group">
-              <label for="additionalSkills">6. Share any additional skills or ideas you have <small style="color: #666; font-weight: normal;">(Optional)</small></label>
-              <textarea id="additionalSkills" name="additional_skills" class="form-control" rows="3" placeholder="Any special ideas, projects, or thoughts you would like to share with the GVI team..."></textarea>
+              <label for="questions">Do you have any questions or queries? <small style="color: #666; font-weight: normal;">(Optional)</small></label>
+              <textarea id="questions" name="questions" class="form-control" rows="3" placeholder="Write any questions, ideas or message you have for the GVI team..."></textarea>
             </div>
 
             <button type="submit" id="submitBtn" class="btn btn-forest" style="width: 100%; padding: 16px; font-size: 1.05rem;">
-              <span>Submit Member Enrollment</span>
+              <span>Join as a GVI Member →</span>
             </button>
 
             <!-- Status feedback box -->
