@@ -118,6 +118,7 @@ if (typeof firebase !== 'undefined' && !firebase.apps.length) {
 
 const fbAuth = typeof firebase !== 'undefined' ? firebase.auth() : null;
 const fbDb = typeof firebase !== 'undefined' ? firebase.database() : null;
+const fbStorage = typeof firebase !== 'undefined' ? firebase.storage() : null;
 
 // Storage Key (Local fallback)
 const STORAGE_KEY = 'GVI_LIVE_DATA_V1';
@@ -557,6 +558,44 @@ window.deleteBlog = function(id) {
     renderBlogTable();
   }
 };
+
+// Handle Image File Upload directly to Firebase Storage
+const blogImageFileInput = document.getElementById('blogImageFile');
+if (blogImageFileInput) {
+  blogImageFileInput.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const thumbInput = document.getElementById('blogThumbInput');
+    showToast('⏳ Uploading image to Firebase Storage...');
+
+    if (fbStorage) {
+      try {
+        const storageRef = fbStorage.ref('blog_images/' + Date.now() + '_' + file.name);
+        const snapshot = await storageRef.put(file);
+        const downloadUrl = await snapshot.ref.getDownloadURL();
+        thumbInput.value = downloadUrl;
+        showToast('✅ Image uploaded to Firebase Cloud!');
+      } catch (err) {
+        console.warn('Storage upload note:', err.message);
+        // Fallback to local DataURL for preview
+        const reader = new FileReader();
+        reader.onload = (re) => {
+          thumbInput.value = re.target.result;
+          showToast('✅ Image loaded!');
+        };
+        reader.readAsDataURL(file);
+      }
+    } else {
+      const reader = new FileReader();
+      reader.onload = (re) => {
+        thumbInput.value = re.target.result;
+        showToast('✅ Image loaded!');
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+}
 
 openAddBlogModal.addEventListener('click', () => {
   document.getElementById('blogEditId').value = '';

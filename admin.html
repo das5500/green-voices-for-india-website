@@ -14,10 +14,11 @@
   <!-- Admin Stylesheet -->
   <link rel="stylesheet" href="assets/css/admin.css">
 
-  <!-- Firebase App, Auth & Realtime Database (Pure Vanilla JS CDN, No build tools needed) -->
+  <!-- Firebase App, Auth, Database & Storage (Pure Vanilla JS CDN, No build tools needed) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
 </head>
 <body>
 
@@ -553,8 +554,11 @@
           <input type="text" id="blogTitleInput" placeholder="Enter headline..." required>
         </div>
         <div class="form-field">
-          <label for="blogThumbInput">Thumbnail Image URL</label>
-          <input type="url" id="blogThumbInput" placeholder="https://images.unsplash.com/..." required>
+          <label for="blogThumbInput">Thumbnail Image (Upload File or Enter URL)</label>
+          <div style="display: flex; gap: 10px; margin-bottom: 8px;">
+            <input type="file" id="blogImageFile" accept="image/*" style="padding: 8px;">
+          </div>
+          <input type="url" id="blogThumbInput" placeholder="Image URL will appear here or paste link..." required>
         </div>
         <div class="form-field">
           <label for="blogExcerptInput">Short Excerpt / Description</label>
