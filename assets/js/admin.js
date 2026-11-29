@@ -253,11 +253,6 @@ if (adminLoginForm) {
     }
   });
 }
-      loginAlert.textContent = '❌ Please enter a valid email and minimum 6-character password.';
-      loginAlert.style.display = 'block';
-    }
-  });
-}
 
 function showDashboard() {
   if (loginScreen) loginScreen.style.display = 'none';
