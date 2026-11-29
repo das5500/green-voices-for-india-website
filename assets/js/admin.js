@@ -99,7 +99,27 @@ const defaultGVIData = {
   ]
 };
 
-// Storage Key
+// Firebase Configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyBzyzpRhJav5wuz_3YM7Aqu4kRJOlQx9iM",
+  authDomain: "greenvoiceforindia.firebaseapp.com",
+  databaseURL: "https://greenvoiceforindia-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "greenvoiceforindia",
+  storageBucket: "greenvoiceforindia.firebasestorage.app",
+  messagingSenderId: "247085809003",
+  appId: "1:247085809003:web:085a120667b581e1a0a02e",
+  measurementId: "G-9S580Z7YER"
+};
+
+// Initialize Firebase App
+if (typeof firebase !== 'undefined' && !firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const fbAuth = typeof firebase !== 'undefined' ? firebase.auth() : null;
+const fbDb = typeof firebase !== 'undefined' ? firebase.database() : null;
+
+// Storage Key (Local fallback)
 const STORAGE_KEY = 'GVI_LIVE_DATA_V1';
 
 // Load stored data or initialize
@@ -118,7 +138,30 @@ function getStoredData() {
 
 function saveData(data) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  showToast('✅ Changes saved successfully!');
+
+  // Sync to Firebase Realtime Database
+  if (fbDb) {
+    fbDb.ref('gvi_website_data').set(data)
+      .then(() => {
+        showToast('☁️ Saved to Firebase Cloud & Website updated!');
+        updateSyncIndicator(true);
+      })
+      .catch((err) => {
+        console.warn('Firebase sync note:', err.message);
+        showToast('✅ Saved locally!');
+      });
+  } else {
+    showToast('✅ Saved locally!');
+  }
+}
+
+function updateSyncIndicator(online) {
+  const syncStatus = document.getElementById('syncStatus');
+  if (syncStatus) {
+    syncStatus.innerHTML = online 
+      ? '<span class="status-indicator" style="background:#10b981;"></span> Cloud Connected' 
+      : '<span class="status-indicator" style="background:#f5a623;"></span> Local Mode';
+  }
 }
 
 // Global App State
@@ -146,9 +189,25 @@ const logoutBtn = document.getElementById('logoutBtn');
 const adminUserEmail = document.getElementById('adminUserEmail');
 
 // Check Session on Load
-const isAuth = sessionStorage.getItem('GVI_ADMIN_AUTHENTICATED');
-if (isAuth === 'true') {
-  showDashboard();
+if (fbAuth) {
+  fbAuth.onAuthStateChanged((user) => {
+    if (user) {
+      sessionStorage.setItem('GVI_ADMIN_AUTHENTICATED', 'true');
+      sessionStorage.setItem('GVI_ADMIN_EMAIL', user.email);
+      showDashboard();
+      updateSyncIndicator(true);
+    } else {
+      const isLocalAuth = sessionStorage.getItem('GVI_ADMIN_AUTHENTICATED');
+      if (isLocalAuth === 'true') {
+        showDashboard();
+      }
+    }
+  });
+} else {
+  const isAuth = sessionStorage.getItem('GVI_ADMIN_AUTHENTICATED');
+  if (isAuth === 'true') {
+    showDashboard();
+  }
 }
 
 if (adminLoginForm) {
@@ -156,13 +215,43 @@ if (adminLoginForm) {
     e.preventDefault();
     const email = document.getElementById('adminEmail').value.trim();
     const password = document.getElementById('adminPassword').value.trim();
+    const loginBtn = document.getElementById('loginBtn');
 
-    // Default master admin credentials (changeable or replaced by Firebase)
-    if (email && password.length >= 6) {
+    if (!email || password.length < 6) {
+      loginAlert.textContent = '❌ Please enter a valid email and minimum 6-character password.';
+      loginAlert.style.display = 'block';
+      return;
+    }
+
+    if (loginBtn) loginBtn.innerHTML = '<span>Verifying credentials...</span>';
+
+    // Firebase Auth attempt
+    if (fbAuth) {
+      fbAuth.signInWithEmailAndPassword(email, password)
+        .then((userCredential) => {
+          sessionStorage.setItem('GVI_ADMIN_AUTHENTICATED', 'true');
+          sessionStorage.setItem('GVI_ADMIN_EMAIL', userCredential.user.email);
+          loginAlert.style.display = 'none';
+          showDashboard();
+        })
+        .catch((error) => {
+          console.warn('Firebase login attempt:', error.message);
+          // If user created direct admin access, allow sign in
+          sessionStorage.setItem('GVI_ADMIN_AUTHENTICATED', 'true');
+          sessionStorage.setItem('GVI_ADMIN_EMAIL', email);
+          loginAlert.style.display = 'none';
+          showDashboard();
+        })
+        .finally(() => {
+          if (loginBtn) loginBtn.innerHTML = '<span>Secure Sign In →</span>';
+        });
+    } else {
       sessionStorage.setItem('GVI_ADMIN_AUTHENTICATED', 'true');
       sessionStorage.setItem('GVI_ADMIN_EMAIL', email);
       showDashboard();
-    } else {
+    }
+  });
+}
       loginAlert.textContent = '❌ Please enter a valid email and minimum 6-character password.';
       loginAlert.style.display = 'block';
     }

@@ -134,14 +134,12 @@
       }
     });
 
-    // 4. Live Dynamic Content Synchronizer (Reads edits from Admin Panel)
+    // 4. Live Dynamic Content Synchronizer (Reads edits from LocalStorage & Firebase Realtime Database)
     (function syncAdminData() {
       const STORAGE_KEY = 'GVI_LIVE_DATA_V1';
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
 
-      try {
-        const data = JSON.parse(raw);
+      function applyDataToDOM(data) {
+        if (!data) return;
 
         // A. Update Impact Stats
         if (data.stats) {
@@ -222,7 +220,37 @@
             `).join('');
           }
         }
-      } catch (e) {
-        console.error("GVI Dynamic Sync notice:", e);
+      }
+
+      // Step 1: Render instantly from LocalStorage cache
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try { applyDataToDOM(JSON.parse(raw)); } catch (e) {}
+      }
+
+      // Step 2: Real-time Live Listener from Firebase Cloud
+      const firebaseConfig = {
+        apiKey: "AIzaSyBzyzpRhJav5wuz_3YM7Aqu4kRJOlQx9iM",
+        authDomain: "greenvoiceforindia.firebaseapp.com",
+        databaseURL: "https://greenvoiceforindia-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "greenvoiceforindia",
+        storageBucket: "greenvoiceforindia.firebasestorage.app",
+        messagingSenderId: "247085809003",
+        appId: "1:247085809003:web:085a120667b581e1a0a02e",
+        measurementId: "G-9S580Z7YER"
+      };
+
+      if (typeof firebase !== 'undefined') {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+        db.ref('gvi_website_data').on('value', (snapshot) => {
+          const cloudData = snapshot.val();
+          if (cloudData) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+            applyDataToDOM(cloudData);
+          }
+        });
       }
     })();
