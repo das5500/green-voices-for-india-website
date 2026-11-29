@@ -572,6 +572,8 @@
       background-size: cover;
       background-position: center;
       position: relative;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
     }
 
     .blog-pill {
