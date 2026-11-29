@@ -104,22 +104,22 @@
       });
     }
 
-    // 3. Secret Admin Access Shortcut (Ctrl + Shift + G or 5 rapid taps on logo)
+    // 3. Secret Admin Access Shortcut (Ctrl + Shift + G or 5 rapid clicks on logo)
     // Desktop: Ctrl + Shift + G
-    window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey && e.shiftKey && (e.key === 'G' || e.key === 'g')) {
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'G' || e.key === 'g' || e.code === 'KeyG')) {
         e.preventDefault();
         window.location.href = 'admin.html';
       }
     });
 
-    // Mobile: 5 rapid taps on the Brand Logo
-    const brandLogos = document.querySelectorAll('.brand-logo, .brand');
+    // Logo click counter (Desktop & Mobile)
     let tapCount = 0;
     let tapTimer = null;
 
-    brandLogos.forEach(logo => {
-      logo.addEventListener('click', (e) => {
+    document.addEventListener('click', (e) => {
+      const clickedLogo = e.target.closest('.brand-logo, .brand');
+      if (clickedLogo) {
         tapCount++;
         clearTimeout(tapTimer);
         tapTimer = setTimeout(() => {
@@ -131,7 +131,7 @@
           e.preventDefault();
           window.location.href = 'admin.html';
         }
-      });
+      }
     });
 
     // 4. Live Dynamic Content Synchronizer (Reads edits from Admin Panel)
