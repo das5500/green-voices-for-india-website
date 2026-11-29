@@ -48,45 +48,48 @@
         submitBtn.innerHTML = '<span>Submitting Membership Application...</span>';
         submitBtn.style.opacity = '0.7';
 
-        // Check if Webhook URL is configured
-        SCRIPT_URL = localStorage.getItem('GVI_GOOGLE_SCRIPT_URL') || SCRIPT_URL;
+        const applicationData = {
+          fullName: name,
+          email: email,
+          phone: phone,
+          district: district,
+          source: referralSource,
+          queries: questions,
+          timestamp: new Date().toISOString()
+        };
 
-        if (!SCRIPT_URL || SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL') {
-          setTimeout(() => {
+        // 1. Direct real-time storage in Firebase Realtime Database
+        if (typeof firebase !== 'undefined' && firebase.apps.length) {
+          try {
+            const db = firebase.database();
+            const newRef = db.ref('member_applications').push();
+            await newRef.set({
+              id: newRef.key,
+              ...applicationData
+            });
+
             submitBtn.innerHTML = '<span>Join as a GVI Member →</span>';
             submitBtn.style.opacity = '1';
-            statusBox.className = 'form-status error';
-            statusBox.innerHTML = '⚠️ <strong>Webhook URL missing:</strong> Please deploy Google Apps Script as Web App and paste the URL in the Admin Panel or in code.';
+            statusBox.className = 'form-status success';
+            statusBox.innerHTML = '🎉 <strong>Dhonnobad!</strong> Apnar member application সফলভাবে জমা নেওয়া হয়েছে।';
             statusBox.style.display = 'block';
-          }, 600);
-          return;
+            form.reset();
+            return;
+          } catch (fbErr) {
+            console.error('Firebase save error:', fbErr);
+          }
         }
 
-        // Format as FormData (standard form-encoded) - 100% reliable with Google Apps Script doPost(e)
-        const formData = new URLSearchParams();
-        formData.append('fullName', name);
-        formData.append('name', name);
-        formData.append('email', email);
-        formData.append('phone', phone);
-        formData.append('district', district);
-        formData.append('source', referralSource);
-        formData.append('referral_source', referralSource);
-        formData.append('queries', questions);
-        formData.append('questions', questions);
-
+        // Fallback: LocalStorage store
         try {
-          // Google Apps Script requires mode: 'no-cors' to avoid browser CORS blockage
-          await fetch(SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: formData.toString()
-          });
+          const localList = JSON.parse(localStorage.getItem('GVI_MEMBER_APPLICATIONS')) || [];
+          localList.unshift({ id: Date.now().toString(), ...applicationData });
+          localStorage.setItem('GVI_MEMBER_APPLICATIONS', JSON.stringify(localList));
 
+          submitBtn.innerHTML = '<span>Join as a GVI Member →</span>';
+          submitBtn.style.opacity = '1';
           statusBox.className = 'form-status success';
-          statusBox.innerHTML = '🎉 <strong>Dhonnobad!</strong> Apnar information Google Sheet-e add hoye geche.';
+          statusBox.innerHTML = '🎉 <strong>Dhonnobad!</strong> Apnar application সফলভাবে জমা হয়েছে।';
           statusBox.style.display = 'block';
           form.reset();
         } catch (err) {

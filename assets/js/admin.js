@@ -159,8 +159,8 @@ function saveData(data) {
 function updateSyncIndicator(online) {
   const syncStatus = document.getElementById('syncStatus');
   if (syncStatus) {
-    syncStatus.innerHTML = online 
-      ? '<span class="status-indicator" style="background:#10b981;"></span> Cloud Connected' 
+    syncStatus.innerHTML = online
+      ? '<span class="status-indicator" style="background:#10b981;"></span> Cloud Connected'
       : '<span class="status-indicator" style="background:#f5a623;"></span> Local Mode';
   }
 }
@@ -447,7 +447,7 @@ function renderLeadersTable() {
   });
 }
 
-window.editLeader = function(id) {
+window.editLeader = function (id) {
   const ldr = currentData.leaders.find(l => l.id === id);
   if (!ldr) return;
   document.getElementById('leaderEditId').value = ldr.id;
@@ -458,7 +458,7 @@ window.editLeader = function(id) {
   leaderModal.classList.add('active');
 };
 
-window.deleteLeader = function(id) {
+window.deleteLeader = function (id) {
   if (confirm('Are you sure you want to remove this leader?')) {
     currentData.leaders = currentData.leaders.filter(l => l.id !== id);
     saveData(currentData);
@@ -534,7 +534,7 @@ function renderBlogTable() {
   });
 }
 
-window.editBlog = function(id) {
+window.editBlog = function (id) {
   const b = currentData.blogs.find(item => item.id === id);
   if (!b) return;
   document.getElementById('blogEditId').value = b.id;
@@ -547,7 +547,7 @@ window.editBlog = function(id) {
   blogModal.classList.add('active');
 };
 
-window.deleteBlog = function(id) {
+window.deleteBlog = function (id) {
   if (confirm('Delete this blog post?')) {
     currentData.blogs = currentData.blogs.filter(b => b.id !== id);
     saveData(currentData);
@@ -634,7 +634,7 @@ function renderBlogImagesPreview() {
   });
 }
 
-window.removeBlogImage = function(index) {
+window.removeBlogImage = function (index) {
   currentBlogImages.splice(index, 1);
   renderBlogImagesPreview();
 };
@@ -681,7 +681,7 @@ openAddBlogModal.addEventListener('click', () => {
 closeBlogModal.addEventListener('click', () => blogModal.classList.remove('active'));
 cancelBlogModal.addEventListener('click', () => blogModal.classList.remove('active'));
 
-window.editBlog = function(id) {
+window.editBlog = function (id) {
   const b = currentData.blogs.find(item => item.id === id);
   if (!b) return;
   document.getElementById('blogEditId').value = b.id;
@@ -787,14 +787,14 @@ function renderFeedbackTable() {
   });
 }
 
-window.editFeedback = function(id) {
+window.editFeedback = function (id) {
   const fb = currentData.feedbacks.find(item => item.id === id);
   if (!fb) return;
   document.getElementById('feedbackEditId').value = fb.id;
   document.getElementById('fbNameInput').value = fb.name || '';
   document.getElementById('fbDistrictInput').value = fb.district || fb.city || '';
   document.getElementById('fbRoleInput').value = fb.role || '';
-  
+
   // Rating conversion
   let rVal = '5';
   if (typeof fb.rating === 'number') rVal = String(fb.rating);
@@ -811,7 +811,7 @@ window.editFeedback = function(id) {
   feedbackModal.classList.add('active');
 };
 
-window.deleteFeedback = function(id) {
+window.deleteFeedback = function (id) {
   if (confirm('Delete this testimonial?')) {
     currentData.feedbacks = currentData.feedbacks.filter(f => f.id !== id);
     saveData(currentData);
@@ -862,27 +862,170 @@ feedbackModalForm.addEventListener('submit', (e) => {
   feedbackModal.classList.remove('active');
 });
 
-// Webhook URL Save Button in Member Submissions Tab
-const adminScriptUrlInput = document.getElementById('adminScriptUrlInput');
-const saveScriptUrlBtn = document.getElementById('saveScriptUrlBtn');
+/* ==========================================
+   7. MEMBER SUBMISSIONS (Firebase + Export to Excel + Permanent Delete)
+   ========================================== */
+let activeMemberApplications = [];
+const membersTableBody = document.getElementById('membersTableBody');
+const membersCountBadge = document.getElementById('membersCountBadge');
+const exportMembersExcelBtn = document.getElementById('exportMembersExcelBtn');
+const clearAllMembersBtn = document.getElementById('clearAllMembersBtn');
+const refreshMembersBtn = document.getElementById('refreshMembersBtn');
 
-if (adminScriptUrlInput) {
-  adminScriptUrlInput.value = localStorage.getItem('GVI_GOOGLE_SCRIPT_URL') || '';
+function loadMemberApplications() {
+  if (fbDb) {
+    fbDb.ref('member_applications').on('value', (snapshot) => {
+      activeMemberApplications = [];
+      const val = snapshot.val();
+      if (val) {
+        Object.keys(val).forEach((k) => {
+          activeMemberApplications.push({
+            fbKey: k,
+            ...val[k]
+          });
+        });
+        // Sort newest first
+        activeMemberApplications.sort((a, b) => new Date(b.timestamp || 0) - new Date(a.timestamp || 0));
+      }
+      renderMembersTable();
+    });
+  } else {
+    // Local fallback
+    try {
+      activeMemberApplications = JSON.parse(localStorage.getItem('GVI_MEMBER_APPLICATIONS')) || [];
+      renderMembersTable();
+    } catch (e) {
+      activeMemberApplications = [];
+    }
+  }
 }
 
-if (saveScriptUrlBtn) {
-  saveScriptUrlBtn.addEventListener('click', () => {
-    const url = adminScriptUrlInput.value.trim();
-    if (url) {
-      localStorage.setItem('GVI_GOOGLE_SCRIPT_URL', url);
-      showToast('✅ Google Apps Script Webhook URL saved!');
-    } else {
-      localStorage.removeItem('GVI_GOOGLE_SCRIPT_URL');
-      showToast('ℹ️ Webhook URL cleared.');
+function renderMembersTable() {
+  if (!membersTableBody) return;
+  membersTableBody.innerHTML = '';
+
+  if (membersCountBadge) {
+    membersCountBadge.textContent = activeMemberApplications.length;
+  }
+
+  if (activeMemberApplications.length === 0) {
+    membersTableBody.innerHTML = `
+      <tr>
+        <td colspan="8" style="text-align: center; color: var(--ink-muted); padding: 30px;">
+          🌱 No member applications submitted yet.
+        </td>
+      </tr>
+    `;
+    return;
+  }
+
+  activeMemberApplications.forEach((m, idx) => {
+    const tr = document.createElement('tr');
+    const dateFormatted = m.timestamp ? new Date(m.timestamp).toLocaleString() : 'N/A';
+    tr.innerHTML = `
+      <td><small style="color:var(--ink-muted);">${dateFormatted}</small></td>
+      <td><strong>${m.fullName || m.name || 'Anonymous'}</strong></td>
+      <td><a href="mailto:${m.email}" style="color:var(--forest);">${m.email || 'N/A'}</a></td>
+      <td><a href="tel:${m.phone}" style="color:var(--forest);">${m.phone || 'N/A'}</a></td>
+      <td>${m.district || 'N/A'}</td>
+      <td><span class="badge-status">${m.source || 'Direct'}</span></td>
+      <td style="max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${m.queries || ''}">${m.queries || '-'}</td>
+      <td>
+        <button class="btn btn-danger btn-sm" onclick="deleteMemberApplication('${m.fbKey || m.id || idx}')">
+          Delete 🗑️
+        </button>
+      </td>
+    `;
+    membersTableBody.appendChild(tr);
+  });
+}
+
+// Permanently Delete Single Application
+window.deleteMemberApplication = function(keyOrId) {
+  if (!confirm('Are you sure you want to permanently delete this member application?')) return;
+
+  if (fbDb && keyOrId && isNaN(keyOrId)) {
+    fbDb.ref('member_applications/' + keyOrId).remove()
+      .then(() => {
+        showToast('🗑️ Application permanently deleted from Firebase!');
+      })
+      .catch((err) => {
+        showToast('❌ Delete failed: ' + err.message);
+      });
+  } else {
+    activeMemberApplications = activeMemberApplications.filter((m, i) => (m.fbKey || m.id || String(i)) !== String(keyOrId));
+    localStorage.setItem('GVI_MEMBER_APPLICATIONS', JSON.stringify(activeMemberApplications));
+    renderMembersTable();
+    showToast('🗑️ Application removed!');
+  }
+};
+
+// Permanently Clear All Applications
+if (clearAllMembersBtn) {
+  clearAllMembersBtn.addEventListener('click', () => {
+    if (activeMemberApplications.length === 0) {
+      alert('No applications to delete.');
+      return;
+    }
+    if (confirm(`Are you sure you want to PERMANENTLY delete all ${activeMemberApplications.length} member applications? This cannot be undone.`)) {
+      if (fbDb) {
+        fbDb.ref('member_applications').remove()
+          .then(() => {
+            showToast('🗑️ All applications permanently deleted!');
+          });
+      } else {
+        activeMemberApplications = [];
+        localStorage.removeItem('GVI_MEMBER_APPLICATIONS');
+        renderMembersTable();
+        showToast('🗑️ All applications deleted!');
+      }
     }
   });
 }
-const seedBtn = document.getElementById('seedDefaultDataBtn');
+
+// Export Applications to Excel / CSV File
+if (exportMembersExcelBtn) {
+  exportMembersExcelBtn.addEventListener('click', () => {
+    if (activeMemberApplications.length === 0) {
+      alert('No member applications available to export.');
+      return;
+    }
+
+    const headers = ['Timestamp', 'Full Name', 'Email Address', 'Phone Number', 'District / City', 'Heard From Source', 'Queries / Message'];
+    const rows = activeMemberApplications.map(m => [
+      `"${m.timestamp || ''}"`,
+      `"${(m.fullName || m.name || '').replace(/"/g, '""')}"`,
+      `"${(m.email || '').replace(/"/g, '""')}"`,
+      `"${(m.phone || '').replace(/"/g, '""')}"`,
+      `"${(m.district || '').replace(/"/g, '""')}"`,
+      `"${(m.source || '').replace(/"/g, '""')}"`,
+      `"${(m.queries || '').replace(/"/g, '""')}"`
+    ]);
+
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `GVI_Members_Export_${new Date().toISOString().slice(0, 10)}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('📥 Excel / CSV file downloaded successfully!');
+  });
+}
+
+if (refreshMembersBtn) {
+  refreshMembersBtn.addEventListener('click', () => {
+    loadMemberApplications();
+    showToast('🔄 Member applications refreshed!');
+  });
+}
+
+// Initial Call
+loadMemberApplications();
+
+// Seed Initial Data Button
 if (seedBtn) {
   seedBtn.addEventListener('click', () => {
     if (confirm('Reset and reload default website content?')) {
