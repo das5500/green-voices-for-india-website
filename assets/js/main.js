@@ -103,3 +103,126 @@
         }
       });
     }
+
+    // 3. Secret Admin Access Shortcut (Ctrl + Shift + G or 5 rapid taps on logo)
+    // Desktop: Ctrl + Shift + G
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'G' || e.key === 'g')) {
+        e.preventDefault();
+        window.location.href = 'admin.html';
+      }
+    });
+
+    // Mobile: 5 rapid taps on the Brand Logo
+    const brandLogos = document.querySelectorAll('.brand-logo, .brand');
+    let tapCount = 0;
+    let tapTimer = null;
+
+    brandLogos.forEach(logo => {
+      logo.addEventListener('click', (e) => {
+        tapCount++;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(() => {
+          tapCount = 0;
+        }, 1500);
+
+        if (tapCount >= 5) {
+          tapCount = 0;
+          e.preventDefault();
+          window.location.href = 'admin.html';
+        }
+      });
+    });
+
+    // 4. Live Dynamic Content Synchronizer (Reads edits from Admin Panel)
+    (function syncAdminData() {
+      const STORAGE_KEY = 'GVI_LIVE_DATA_V1';
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+
+      try {
+        const data = JSON.parse(raw);
+
+        // A. Update Impact Stats
+        if (data.stats) {
+          const statItems = document.querySelectorAll('.stat-item h3');
+          if (statItems.length >= 4) {
+            if (data.stats.trees) statItems[0].textContent = data.stats.trees;
+            if (data.stats.volunteers) statItems[1].textContent = data.stats.volunteers;
+            if (data.stats.drives) statItems[2].textContent = data.stats.drives;
+            if (data.stats.cities) statItems[3].textContent = data.stats.cities;
+          }
+        }
+
+        // B. Update Hero Details
+        if (data.hero) {
+          const eyebrow = document.querySelector('.hero-eyebrow');
+          const title = document.querySelector('.hero-title');
+          const desc = document.querySelector('.hero-desc');
+          if (eyebrow && data.hero.tagline) eyebrow.textContent = data.hero.tagline;
+          if (desc && data.hero.desc) desc.textContent = data.hero.desc;
+        }
+
+        // C. Update Leaders List
+        if (data.leaders && data.leaders.length > 0) {
+          const leadersGrid = document.querySelector('.leaders-grid');
+          if (leadersGrid) {
+            leadersGrid.innerHTML = data.leaders.map(l => `
+              <div class="leader-badge">
+                <div class="leader-avatar">${l.initials || l.name.slice(0, 2).toUpperCase()}</div>
+                <div class="leader-info">
+                  <span class="leader-name">${l.name}</span>
+                  <small class="leader-role">${l.role}</small>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+
+        // D. Update Blog Preview
+        if (data.blogs && data.blogs.length > 0) {
+          const blogContainer = document.querySelector('#blog-preview .cards-grid-3');
+          if (blogContainer) {
+            blogContainer.innerHTML = data.blogs.slice(0, 3).map(b => `
+              <article class="blog-card">
+                <div class="blog-thumb" style="background-image: url('${b.thumb}');">
+                  <span class="blog-pill">${b.category}</span>
+                </div>
+                <div class="blog-body">
+                  <div style="font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 6px;">📅 ${b.date}</div>
+                  <h3>${b.title}</h3>
+                  <p>${b.excerpt}</p>
+                  <a href="blog.html" style="display: inline-block; margin-top: 14px; font-weight: 700; color: var(--leaf); font-size: 0.88rem;">Read Story →</a>
+                </div>
+              </article>
+            `).join('');
+          }
+        }
+
+        // E. Update Feedbacks
+        if (data.feedbacks && data.feedbacks.length > 0) {
+          const feedbackGrid = document.querySelector('.feedback-grid');
+          if (feedbackGrid) {
+            feedbackGrid.innerHTML = data.feedbacks.map(f => `
+              <div class="feedback-card">
+                <div>
+                  <div style="color: #f5a623; font-size: 1.1rem; margin-bottom: 12px;">${f.rating || '⭐⭐⭐⭐⭐'}</div>
+                  <p style="font-style: italic; color: var(--ink); line-height: 1.6; font-size: 0.95rem; margin-bottom: 20px;">
+                    ${f.quote}
+                  </p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 12px; border-top: 1px solid #edf4ee; padding-top: 14px;">
+                  <div style="width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--forest), var(--leaf)); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem;">${f.name.slice(0, 2).toUpperCase()}</div>
+                  <div>
+                    <strong style="color: var(--forest-dark); font-size: 0.95rem; display: block;">${f.name}</strong>
+                    <span style="font-size: 0.8rem; color: var(--leaf); font-weight: 600;">📍 ${f.district}</span>
+                  </div>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+      } catch (e) {
+        console.error("GVI Dynamic Sync notice:", e);
+      }
+    })();

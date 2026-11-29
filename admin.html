@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GVI Admin Portal | Green Voices for India</title>
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Admin Stylesheet -->
+  <link rel="stylesheet" href="assets/css/admin.css">
+
+  <!-- Firebase App & Services (Compat libraries for pure Vanilla JS) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+  <!-- ==========================================
+       1. LOGIN OVERLAY (Locked by default)
+       ========================================== -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-box">
+      <div class="login-header">
+        <img src="assets/images/logo.png" alt="GVI Logo" class="login-logo">
+        <h2>GVI Management Portal</h2>
+        <p>Restricted access for Green Voices for India Admins only</p>
+      </div>
+
+      <div id="loginAlert" class="alert-box error" style="display: none;"></div>
+
+      <form id="adminLoginForm">
+        <div class="form-field">
+          <label for="adminEmail">Admin Email</label>
+          <input type="email" id="adminEmail" placeholder="admin@greenvoices.org" required autocomplete="email">
+        </div>
+
+        <div class="form-field">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" placeholder="••••••••••••" required autocomplete="current-password">
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn btn-primary full-width">
+          <span>Secure Sign In →</span>
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <a href="index.html" class="back-link">← Return to Public Website</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       2. SECURE ADMIN DASHBOARD
+       ========================================== -->
+  <div id="adminDashboard" class="admin-layout" style="display: none;">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="assets/images/logo.png" alt="Logo" class="sidebar-logo">
+        <div>
+          <h3>GVI Admin</h3>
+          <span class="badge-status">● Live Management</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-tab="statsTab">
+          <span class="icon">📊</span>
+          <span>Impact Statistics</span>
+        </button>
+        <button class="nav-item" data-tab="heroTab">
+          <span class="icon">🏠</span>
+          <span>Home & About</span>
+        </button>
+        <button class="nav-item" data-tab="missionTab">
+          <span class="icon">🎯</span>
+          <span>Core Mission</span>
+        </button>
+        <button class="nav-item" data-tab="leadersTab">
+          <span class="icon">👥</span>
+          <span>Leadership Team</span>
+        </button>
+        <button class="nav-item" data-tab="activitiesTab">
+          <span class="icon">🌿</span>
+          <span>What We Do</span>
+        </button>
+        <button class="nav-item" data-tab="blogTab">
+          <span class="icon">✍️</span>
+          <span>Blog & Stories</span>
+        </button>
+        <button class="nav-item" data-tab="feedbackTab">
+          <span class="icon">💬</span>
+          <span>Feedback / Reviews</span>
+        </button>
+        <button class="nav-item" data-tab="configTab">
+          <span class="icon">⚙️</span>
+          <span>Firebase Setup</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-user-info">
+          <div class="user-avatar" id="adminAvatarInitials">AD</div>
+          <div class="user-details">
+            <strong id="adminUserEmail">admin@gvi.org</strong>
+            <small>Administrator</small>
+          </div>
+        </div>
+        <button id="logoutBtn" class="btn btn-outline btn-logout">Logout 🚪</button>
+        <a href="index.html" target="_blank" class="preview-btn">View Website ↗</a>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      <header class="admin-topbar">
+        <div>
+          <h1 id="pageTitle">Impact Statistics</h1>
+          <p id="pageSubtitle">Update the numbers displayed on the homepage stats ribbon.</p>
+        </div>
+        <div class="sync-status" id="syncStatus">
+          <span class="status-indicator"></span> Ready
+        </div>
+      </header>
+
+      <div class="admin-content">
+
+        <!-- TAB 1: IMPACT STATS -->
+        <section id="statsTab" class="dashboard-tab active">
+          <div class="card">
+            <div class="card-header">
+              <h2>Homepage Impact Counters</h2>
+              <p>These numbers appear in the ribbon right below the hero banner.</p>
+            </div>
+            <form id="statsForm" class="grid-2">
+              <div class="form-field">
+                <label for="statTrees">Trees Planted</label>
+                <input type="text" id="statTrees" placeholder="e.g. 100+" required>
+              </div>
+              <div class="form-field">
+                <label for="statVolunteers">Active Volunteers</label>
+                <input type="text" id="statVolunteers" placeholder="e.g. 60+" required>
+              </div>
+              <div class="form-field">
+                <label for="statDrives">Awareness Drives</label>
+                <input type="text" id="statDrives" placeholder="e.g. 20+" required>
+              </div>
+              <div class="form-field">
+                <label for="statCities">Cities Impacted</label>
+                <input type="text" id="statCities" placeholder="e.g. 20+" required>
+              </div>
+              <div class="form-actions full-grid">
+                <button type="submit" class="btn btn-primary">Save Changes 💾</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 2: HERO & ABOUT -->
+        <section id="heroTab" class="dashboard-tab">
+          <div class="card">
+            <div class="card-header">
+              <h2>Hero Section Content</h2>
+            </div>
+            <form id="heroForm">
+              <div class="form-field">
+                <label for="heroTagline">Hero Eyebrow / Tag</label>
+                <input type="text" id="heroTagline" placeholder="🌱 Green Voices for India Movement">
+              </div>
+              <div class="form-field">
+                <label for="heroTitle">Hero Title</label>
+                <input type="text" id="heroTitle" placeholder="Environment. Community. Change.">
+              </div>
+              <div class="form-field">
+                <label for="heroSubtitle">Hero Slogan / Subtitle</label>
+                <input type="text" id="heroSubtitle" placeholder="Our Voice. Our Planet. Our Future.">
+              </div>
+              <div class="form-field">
+                <label for="heroDesc">Hero Description</label>
+                <textarea id="heroDesc" rows="3" placeholder="Description of movement..."></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Hero 💾</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card" style="margin-top: 24px;">
+            <div class="card-header">
+              <h2>About Section Content</h2>
+            </div>
+            <form id="aboutForm">
+              <div class="form-field">
+                <label for="aboutHeading">About Heading</label>
+                <input type="text" id="aboutHeading" placeholder="Welcome to the Green Voices for India Active Circle">
+              </div>
+              <div class="form-field">
+                <label for="aboutLead">About Lead Paragraph</label>
+                <textarea id="aboutLead" rows="2"></textarea>
+              </div>
+              <div class="form-field">
+                <label for="aboutQuote">Quote Highlight</label>
+                <input type="text" id="aboutQuote" placeholder="“Protecting our planet, uplifting our society...”">
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update About 💾</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 3: MISSION -->
+        <section id="missionTab" class="dashboard-tab">
+          <div class="card">
+            <div class="card-header">
+              <h2>Our Core Pillars (Mission Cards)</h2>
+              <p>Manage the 3 main mission pillars shown on the homepage.</p>
+            </div>
+            <form id="missionForm">
+              <div class="pillar-box">
+                <h4>Pillar 1</h4>
+                <div class="grid-2">
+                  <div class="form-field">
+                    <label>Icon (Emoji)</label>
+                    <input type="text" id="mission1Icon" value="🌍">
+                  </div>
+                  <div class="form-field">
+                    <label>Title</label>
+                    <input type="text" id="mission1Title" value="Awareness & Education">
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label>Description</label>
+                  <textarea id="mission1Desc" rows="2"></textarea>
+                </div>
+              </div>
+
+              <div class="pillar-box">
+                <h4>Pillar 2</h4>
+                <div class="grid-2">
+                  <div class="form-field">
+                    <label>Icon (Emoji)</label>
+                    <input type="text" id="mission2Icon" value="🌱">
+                  </div>
+                  <div class="form-field">
+                    <label>Title</label>
+                    <input type="text" id="mission2Title" value="Grassroots Action">
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label>Description</label>
+                  <textarea id="mission2Desc" rows="2"></textarea>
+                </div>
+              </div>
+
+              <div class="pillar-box">
+                <h4>Pillar 3</h4>
+                <div class="grid-2">
+                  <div class="form-field">
+                    <label>Icon (Emoji)</label>
+                    <input type="text" id="mission3Icon" value="🤝">
+                  </div>
+                  <div class="form-field">
+                    <label>Title</label>
+                    <input type="text" id="mission3Title" value="Community Synergy">
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label>Description</label>
+                  <textarea id="mission3Desc" rows="2"></textarea>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Mission Pillars 💾</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 4: LEADERSHIP -->
+        <section id="leadersTab" class="dashboard-tab">
+          <div class="card">
+            <div class="card-header flex-between">
+              <div>
+                <h2>Leadership & Coordinators Team</h2>
+                <p>Add, edit or delete team leaders displayed on the website.</p>
+              </div>
+              <button id="openAddLeaderModal" class="btn btn-forest">+ Add New Leader</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Avatar</th>
+                    <th>Name</th>
+                    <th>Role / Designation</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="leadersTableBody">
+                  <!-- Populated by JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: WHAT WE DO (ACTIVITIES) -->
+        <section id="activitiesTab" class="dashboard-tab">
+          <div class="card">
+            <div class="card-header">
+              <h2>What We Do Section</h2>
+              <p>Manage the 3 main activity features on the homepage.</p>
+            </div>
+            <form id="activitiesForm">
+              <div class="pillar-box">
+                <h4>Activity 1</h4>
+                <div class="grid-2">
+                  <div class="form-field">
+                    <label>Icon (Emoji)</label>
+                    <input type="text" id="act1Icon" value="🎥">
+                  </div>
+                  <div class="form-field">
+                    <label>Title</label>
+                    <input type="text" id="act1Title" value="Awareness Videos & Podcasts">
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label>Description</label>
+                  <textarea id="act1Desc" rows="2"></textarea>
+                </div>
+              </div>
+
+              <div class="pillar-box">
+                <h4>Activity 2</h4>
+                <div class="grid-2">
+                  <div class="form-field">
+                    <label>Icon (Emoji)</label>
+                    <input type="text" id="act2Icon" value="📣">
+                  </div>
+                  <div class="form-field">
+                    <label>Title</label>
+                    <input type="text" id="act2Title" value="Community Campaigns">
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label>Description</label>
+                  <textarea id="act2Desc" rows="2"></textarea>
+                </div>
+              </div>
+
+              <div class="pillar-box">
+                <h4>Activity 3</h4>
+                <div class="grid-2">
+                  <div class="form-field">
+                    <label>Icon (Emoji)</label>
+                    <input type="text" id="act3Icon" value="🌿">
+                  </div>
+                  <div class="form-field">
+                    <label>Title</label>
+                    <input type="text" id="act3Title" value="Eco-Alliances & Field Days">
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label>Description</label>
+                  <textarea id="act3Desc" rows="2"></textarea>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Update Activities 💾</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 6: BLOG POSTS -->
+        <section id="blogTab" class="dashboard-tab">
+          <div class="card">
+            <div class="card-header flex-between">
+              <div>
+                <h2>Blog & Article Posts</h2>
+                <p>Manage stories shown on the homepage and dedicated Blog page.</p>
+              </div>
+              <button id="openAddBlogModal" class="btn btn-forest">+ Create New Post</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Title</th>
+                    <th>Date & Read Time</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="blogTableBody">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: FEEDBACK / REVIEWS -->
+        <section id="feedbackTab" class="dashboard-tab">
+          <div class="card">
+            <div class="card-header flex-between">
+              <div>
+                <h2>Community Feedback & Reviews</h2>
+                <p>Manage testimonials shown in "What Our Community Says".</p>
+              </div>
+              <button id="openAddFeedbackModal" class="btn btn-forest">+ Add Testimonial</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>District</th>
+                    <th>Rating</th>
+                    <th>Review Quote</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="feedbackTableBody">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 8: FIREBASE CONFIGURATION -->
+        <section id="configTab" class="dashboard-tab">
+          <div class="card">
+            <div class="card-header">
+              <h2>Firebase Cloud Configuration</h2>
+              <p>Connect your free Firebase Firestore and Authentication keys.</p>
+            </div>
+
+            <div class="alert-box info">
+              💡 <strong>How to connect:</strong><br>
+              1. Go to <a href="https://console.firebase.google.com" target="_blank" style="text-decoration: underline; font-weight: bold;">Firebase Console</a> and create a project.<br>
+              2. Enable <strong>Authentication</strong> (Email/Password) and add your Admin email.<br>
+              3. Enable <strong>Cloud Firestore</strong> database.<br>
+              4. Register a Web App, copy the configuration object, and paste below.
+            </div>
+
+            <form id="firebaseConfigForm">
+              <div class="form-field">
+                <label for="cfgApiKey">API Key</label>
+                <input type="text" id="cfgApiKey" placeholder="AIzaSy..." required>
+              </div>
+              <div class="grid-2">
+                <div class="form-field">
+                  <label for="cfgAuthDomain">Auth Domain</label>
+                  <input type="text" id="cfgAuthDomain" placeholder="gvi-india.firebaseapp.com" required>
+                </div>
+                <div class="form-field">
+                  <label for="cfgProjectId">Project ID</label>
+                  <input type="text" id="cfgProjectId" placeholder="gvi-india" required>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-field">
+                  <label for="cfgStorageBucket">Storage Bucket</label>
+                  <input type="text" id="cfgStorageBucket" placeholder="gvi-india.appspot.com">
+                </div>
+                <div class="form-field">
+                  <label for="cfgAppId">App ID</label>
+                  <input type="text" id="cfgAppId" placeholder="1:123456789:web:abcdef">
+                </div>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save & Connect Cloud 🚀</button>
+                <button type="button" id="seedDefaultDataBtn" class="btn btn-outline">Load Current Site Data</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ==========================================
+       MODALS FOR ADD/EDIT
+       ========================================== -->
+
+  <!-- Leader Modal -->
+  <div id="leaderModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="leaderModalTitle">Add New Leader</h3>
+        <button class="modal-close" id="closeLeaderModal">&times;</button>
+      </div>
+      <form id="leaderModalForm">
+        <input type="hidden" id="leaderEditId">
+        <div class="form-field">
+          <label for="leaderNameInput">Full Name</label>
+          <input type="text" id="leaderNameInput" placeholder="e.g. Rahul Sharma" required>
+        </div>
+        <div class="form-field">
+          <label for="leaderRoleInput">Role / Title</label>
+          <input type="text" id="leaderRoleInput" placeholder="e.g. District Coordinator" required>
+        </div>
+        <div class="form-field">
+          <label for="leaderInitialsInput">Initials (2 letters)</label>
+          <input type="text" id="leaderInitialsInput" placeholder="e.g. RS" maxlength="3" required>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="cancelLeaderModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Leader</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Blog Modal -->
+  <div id="blogModal" class="modal-overlay">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3 id="blogModalTitle">Create Blog Post</h3>
+        <button class="modal-close" id="closeBlogModal">&times;</button>
+      </div>
+      <form id="blogModalForm">
+        <input type="hidden" id="blogEditId">
+        <div class="grid-2">
+          <div class="form-field">
+            <label for="blogCategoryInput">Category Pill</label>
+            <input type="text" id="blogCategoryInput" placeholder="e.g. Youth Action / Community" required>
+          </div>
+          <div class="form-field">
+            <label for="blogDateInput">Date & Read Time</label>
+            <input type="text" id="blogDateInput" placeholder="e.g. Nov 2026 • 4 min read" required>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="blogTitleInput">Post Title</label>
+          <input type="text" id="blogTitleInput" placeholder="Enter headline..." required>
+        </div>
+        <div class="form-field">
+          <label for="blogThumbInput">Thumbnail Image URL</label>
+          <input type="url" id="blogThumbInput" placeholder="https://images.unsplash.com/..." required>
+        </div>
+        <div class="form-field">
+          <label for="blogExcerptInput">Short Excerpt / Description</label>
+          <textarea id="blogExcerptInput" rows="3" placeholder="Brief summary of the article..." required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="cancelBlogModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Publish Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Feedback Modal -->
+  <div id="feedbackModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="feedbackModalTitle">Add Testimonial</h3>
+        <button class="modal-close" id="closeFeedbackModal">&times;</button>
+      </div>
+      <form id="feedbackModalForm">
+        <input type="hidden" id="feedbackEditId">
+        <div class="grid-2">
+          <div class="form-field">
+            <label for="fbNameInput">Person's Name</label>
+            <input type="text" id="fbNameInput" placeholder="e.g. Aniket Sen" required>
+          </div>
+          <div class="form-field">
+            <label for="fbDistrictInput">District & State</label>
+            <input type="text" id="fbDistrictInput" placeholder="e.g. Kolkata District, West Bengal" required>
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="fbRatingInput">Rating (Stars)</label>
+          <select id="fbRatingInput">
+            <option value="⭐⭐⭐⭐⭐">⭐⭐⭐⭐⭐ (5 Stars)</option>
+            <option value="⭐⭐⭐⭐">⭐⭐⭐⭐ (4 Stars)</option>
+            <option value="⭐⭐⭐">⭐⭐⭐ (3 Stars)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="fbQuoteInput">Feedback Quote</label>
+          <textarea id="fbQuoteInput" rows="3" placeholder="What they said about GVI..." required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="cancelFeedbackModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Feedback</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastNotification" class="toast"></div>
+
+  <!-- Admin JavaScript Logic -->
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
