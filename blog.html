@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GVI Blog & Stories | Green Voices for India</title>
+  
+  <meta name="description" content="Read inspiring articles, grassroots stories, and environmental & social change updates from Green Voices for India.">
+  <link rel="icon" type="image/png" href="assets/images/logo.png">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <!-- GSAP Animation Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+
+  <!-- Floating Green Particles Canvas -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Navigation Header -->
+  <header>
+    <div class="nav-container">
+      <a class="brand" href="index.html#home">
+        <img src="assets/images/logo.png" alt="Green Voices for India logo" class="brand-logo">
+        <div class="brand-text">
+          <span>GREEN VOICES</span>
+          <small>FOR INDIA</small>
+        </div>
+      </a>
+
+      <!-- Desktop & Mobile Menu -->
+      <ul class="nav-menu">
+        <li><a class="nav-link" href="index.html#home">Home</a></li>
+        <li><a class="nav-link" href="index.html#about">About</a></li>
+        <li><a class="nav-link" href="index.html#mission">Our Mission</a></li>
+        <li><a class="nav-link" href="blog.html" style="color: var(--forest); font-weight: 700; background: rgba(117, 168, 59, 0.18); padding: 6px 14px; border-radius: var(--radius-full); border: 1px solid var(--border-light);">Blog</a></li>
+        <li><a class="nav-link" href="index.html#feedback">Feedbacks</a></li>
+        <li><a class="nav-link" href="index.html#leadership">Leaders</a></li>
+        <li><a class="nav-cta" href="index.html#join">Join Us</a></li>
+      </ul>
+
+      <!-- Mobile Hamburger Button -->
+      <button class="mobile-toggle" aria-label="Toggle Navigation">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Backdrop Overlay -->
+  <div class="nav-backdrop"></div>
+
+  <main style="padding-top: 100px;">
+    <!-- Blog Header Banner -->
+    <section class="blog-header-section" style="background: linear-gradient(135deg, var(--forest-dark) 0%, #06391e 100%); color: #ffffff; padding: 70px 0 60px; text-align: center;">
+      <div class="wrap">
+        <div class="section-tag" style="background: rgba(255,255,255,0.15); color: #ffffff;">Environment • Community • Change</div>
+        <h1 class="section-title" style="color: #ffffff; margin-top: 10px;">GVI Blog & Community Stories</h1>
+        <p class="section-lead" style="color: #e2f0e0; margin: 0 auto; max-width: 680px;">
+          Inspiring perspectives on environmental action, youth leadership, social upliftment, and sustainable living across India.
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Blog Grid Section -->
+    <section style="padding: 70px 0; background: #ffffff;">
+      <div class="wrap">
+        <div class="blog-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px;">
+
+          <!-- Blog Card 1 -->
+          <article class="blog-card" style="background: #ffffff; border-radius: var(--radius-md); border: 1px solid var(--border-light); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: var(--transition);">
+            <div style="height: 200px; background: url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80') center/cover no-repeat; position: relative;">
+              <span style="position: absolute; top: 14px; left: 14px; background: var(--forest); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">Community Upliftment</span>
+            </div>
+            <div style="padding: 24px; flex-grow: 1; display: flex; flex-direction: column;">
+              <div style="font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 8px;">📅 November 2026 • By GVI Editorial Team</div>
+              <h2 style="font-size: 1.3rem; margin-bottom: 12px; line-height: 1.35; color: var(--forest-dark);">Beyond Trees: Why Empowering Society is Central to Climate Resilience</h2>
+              <p style="color: var(--ink-muted); font-size: 0.95rem; line-height: 1.6; flex-grow: 1;">
+                True ecological balance requires social justice, education, and civic engagement. Discover how GVI connects youth volunteers with community welfare.
+              </p>
+              <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #edf4ee; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.85rem; color: var(--leaf); font-weight: 700;">Read Full Story →</span>
+                <span style="font-size: 0.8rem; color: #8fae93;">5 min read</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card 2 -->
+          <article class="blog-card" style="background: #ffffff; border-radius: var(--radius-md); border: 1px solid var(--border-light); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: var(--transition);">
+            <div style="height: 200px; background: url('https://images.unsplash.com/photo-1618477461853-cf6ed80faba5?auto=format&fit=crop&w=800&q=80') center/cover no-repeat; position: relative;">
+              <span style="position: absolute; top: 14px; left: 14px; background: var(--forest); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">Awareness & Action</span>
+            </div>
+            <div style="padding: 24px; flex-grow: 1; display: flex; flex-direction: column;">
+              <div style="font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 8px;">📅 November 2026 • By Sayan Das & Media Team</div>
+              <h2 style="font-size: 1.3rem; margin-bottom: 12px; line-height: 1.35; color: var(--forest-dark);">Digital Media as a Catalyst for Youth Environmental Movements</h2>
+              <p style="color: var(--ink-muted); font-size: 0.95rem; line-height: 1.6; flex-grow: 1;">
+                From short videos to interactive community reels, explore how our creators are making complex environmental topics accessible for everyone.
+              </p>
+              <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #edf4ee; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.85rem; color: var(--leaf); font-weight: 700;">Read Full Story →</span>
+                <span style="font-size: 0.8rem; color: #8fae93;">4 min read</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Blog Card 3 -->
+          <article class="blog-card" style="background: #ffffff; border-radius: var(--radius-md); border: 1px solid var(--border-light); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: var(--transition);">
+            <div style="height: 200px; background: url('https://images.unsplash.com/photo-1576085898323-218337e3e43c?auto=format&fit=crop&w=800&q=80') center/cover no-repeat; position: relative;">
+              <span style="position: absolute; top: 14px; left: 14px; background: var(--forest); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">Grassroots Stories</span>
+            </div>
+            <div style="padding: 24px; flex-grow: 1; display: flex; flex-direction: column;">
+              <div style="font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 8px;">📅 November 2026 • By GVI Active Circle</div>
+              <h2 style="font-size: 1.3rem; margin-bottom: 12px; line-height: 1.35; color: var(--forest-dark);">From Districts to Nation: Voices of Change from Rural Bengal</h2>
+              <p style="color: var(--ink-muted); font-size: 0.95rem; line-height: 1.6; flex-grow: 1;">
+                Firsthand reflections from our members in Nadia, North 24 Parganas, and Murshidabad leading localized ecological and civic drives.
+              </p>
+              <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #edf4ee; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 0.85rem; color: var(--leaf); font-weight: 700;">Read Full Story →</span>
+                <span style="font-size: 0.8rem; color: #8fae93;">6 min read</span>
+              </div>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- Back to Home Button -->
+        <div style="text-align: center; margin-top: 50px;">
+          <a href="index.html" class="btn btn-forest">← Back to Homepage</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-brand">
+            <img src="assets/images/logo.png" alt="GVI logo">
+            <div>
+              <h3 style="color: #ffffff; margin-bottom: 2px;">Green Voices for India</h3>
+              <small style="color: #9cb8a1; text-transform: uppercase; letter-spacing: 1px;">Environment • Community • Change</small>
+            </div>
+          </div>
+          <p style="margin-top: 18px; color: #b8d4bb; font-size: 0.95rem; max-width: 340px; line-height: 1.6;">
+            Beyond planting trees, we empower society, raise civic awareness, uplift youth, and unite communities across India for lasting environmental and social change.
+          </p>
+
+          <!-- Official Social Icons Only -->
+          <div class="social-buttons" style="display: flex; gap: 12px; margin-top: 18px;">
+            <a href="https://whatsapp.com/channel/0029Vb8knkn6LwHghIiEeN2y" target="_blank" rel="noopener noreferrer" class="social-icon-btn whatsapp" title="WhatsApp Channel" aria-label="WhatsApp Channel" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.2);">
+              <svg style="width: 22px; height: 22px; fill: #ffffff;" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+            </a>
+            <a href="https://youtube.com/shorts/-TG-M308HII?si=pA5DFEjda4FvDXcM" target="_blank" rel="noopener noreferrer" class="social-icon-btn youtube" title="YouTube" aria-label="YouTube" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.2);">
+              <svg style="width: 22px; height: 22px; fill: #ffffff;" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+            <a href="https://www.instagram.com/reel/DgCmTILT3Mk/?fqnt=MW41MGpwOXdsZ3ZnYg==" target="_blank" rel="noopener noreferrer" class="social-icon-btn instagram" title="Instagram" aria-label="Instagram" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.2);">
+              <svg style="width: 22px; height: 22px; fill: #ffffff;" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="https://www.facebook.com/reel/1527632612542107/?mibextid=rS40aB7S9Ucbxw6v" target="_blank" rel="noopener noreferrer" class="social-icon-btn facebook" title="Facebook" aria-label="Facebook" style="width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.08); border: 1.5px solid rgba(255, 255, 255, 0.2);">
+              <svg style="width: 22px; height: 22px; fill: #ffffff;" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Quick Navigation</h4>
+          <ul class="footer-links">
+            <li><a href="index.html#home">Home</a></li>
+            <li><a href="index.html#about">About Our Circle</a></li>
+            <li><a href="index.html#mission">Core Mission</a></li>
+            <li><a href="blog.html">Blog & Stories</a></li>
+            <li><a href="index.html#feedback">Feedbacks</a></li>
+            <li><a href="index.html#leadership">Leadership Team</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Join Community</h4>
+          <p style="color: #b8d4bb; font-size: 0.95rem; margin-bottom: 16px;">
+            Be part of our discussions, awareness drives, and nationwide green initiatives.
+          </p>
+          <a class="btn btn-primary" href="index.html#join" style="padding: 10px 22px; font-size: 0.9rem;">Become a Member</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© Green Voices for India. All rights reserved.</div>
+        <div>Made with 💚 for a sustainable future.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Firebase Realtime Database SDK (Fast & Lightweight CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- Live Dynamic Blog Posts Loader -->
+  <script>
+    (function initBlogPage() {
+      const STORAGE_KEY = 'GVI_LIVE_DATA_V1';
+      const container = document.getElementById('blogGridContainer');
+
+      function renderBlogs(blogs) {
+        if (!container || !Array.isArray(blogs) || blogs.length === 0) return;
+        container.innerHTML = blogs.map(b => {
+          const authorName = (b.author && b.author.name) ? b.author.name : 'GBI Admin';
+          const authorCity = (b.author && b.author.city) ? ` • ${b.author.city}` : '';
+          const authorRole = (b.author && b.author.role) ? ` (${b.author.role})` : '';
+          const primaryThumb = (Array.isArray(b.images) && b.images.length > 0) ? b.images[0] : (b.thumb || 'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=700&q=80');
+
+          // Multi-image thumbnail gallery strip if more than 1 image
+          let multiImagesHtml = '';
+          if (Array.isArray(b.images) && b.images.length > 1) {
+            multiImagesHtml = `
+              <div style="display: flex; gap: 8px; margin-top: 14px; overflow-x: auto; padding-bottom: 4px;">
+                ${b.images.map((img, i) => `
+                  <img src="${img}" alt="Blog photo ${i+1}" style="width: 65px; height: 65px; object-fit: cover; border-radius: 6px; border: 1px solid #d5e5d8;">
+                `).join('')}
+              </div>
+            `;
+          }
+
+          return `
+            <article class="blog-card" style="background: #ffffff; border-radius: var(--radius-md); border: 1px solid var(--border-light); overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; transition: var(--transition);">
+              <div style="height: 220px; background: url('${primaryThumb}') center/cover no-repeat; position: relative;">
+                <span style="position: absolute; top: 14px; left: 14px; background: var(--forest); color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700;">${b.category || 'Environmental'}</span>
+              </div>
+              <div style="padding: 24px; flex-grow: 1; display: flex; flex-direction: column;">
+                <div style="font-size: 0.82rem; color: var(--ink-muted); margin-bottom: 8px;">
+                  📅 ${b.date} • <strong style="color:var(--forest);">${authorName}</strong>${authorRole}${authorCity}
+                </div>
+                <h2 style="font-size: 1.3rem; margin-bottom: 12px; line-height: 1.35; color: var(--forest-dark);">${b.title}</h2>
+                <p style="color: var(--ink-muted); font-size: 0.95rem; line-height: 1.6; flex-grow: 1;">
+                  ${b.excerpt}
+                </p>
+                ${multiImagesHtml}
+                <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid #edf4ee; display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-size: 0.85rem; color: var(--leaf); font-weight: 700;">Author: ${authorName}</span>
+                  <span style="font-size: 0.8rem; color: #8fae93;">Story</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Step 1: Render cached data
+      try {
+        const local = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (local && local.blogs) renderBlogs(local.blogs);
+      } catch (e) {}
+
+      // Step 2: Listen live from Firebase
+      const firebaseConfig = {
+        apiKey: "AIzaSyBzyzpRhJav5wuz_3YM7Aqu4kRJOlQx9iM",
+        authDomain: "greenvoiceforindia.firebaseapp.com",
+        databaseURL: "https://greenvoiceforindia-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "greenvoiceforindia",
+        storageBucket: "greenvoiceforindia.firebasestorage.app",
+        messagingSenderId: "247085809003",
+        appId: "1:247085809003:web:085a120667b581e1a0a02e",
+        measurementId: "G-9S580Z7YER"
+      };
+
+      if (typeof firebase !== 'undefined') {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        firebase.database().ref('gvi_website_data/blogs').on('value', (snap) => {
+          const blogs = snap.val();
+          if (blogs) renderBlogs(blogs);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
